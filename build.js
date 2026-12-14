@@ -253,7 +253,7 @@ for (const p of PACOTES) {
 <meta name="description" content="${esc(d)}">
 ${seoTags({ title: t, description: d, url, type: "product" })}
 ${ld}
-<meta name="theme-color" content="#061219">
+<meta name="theme-color" content="#0F3942">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="../assets/icon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
@@ -369,8 +369,8 @@ write("site.webmanifest", JSON.stringify({
   description: description,
   start_url: "./",
   display: "standalone",
-  background_color: "#061219",
-  theme_color: "#061219",
+  background_color: "#0F3942",
+  theme_color: "#0F3942",
   icons: [
     { src: "assets/icon-192.png", sizes: "192x192", type: "image/png" },
     { src: "assets/icon-512.png", sizes: "512x512", type: "image/png" }

@@ -4,8 +4,8 @@
   "description": "Pacotes com 30 vídeos educativos prontos para o Instagram de médicos, fisioterapeutas, dentistas e psicólogos. Compre só o tema que você atende: joelho, coluna, pele, ansiedade e mais.",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#061219",
-  "theme_color": "#061219",
+  "background_color": "#0F3942",
+  "theme_color": "#0F3942",
   "icons": [
     {
       "src": "assets/icon-192.png",
