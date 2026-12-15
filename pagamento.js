@@ -74,14 +74,18 @@ var Pagamento = (function () {
 
   /*
    * Cria o link de pagamento e devolve a URL para onde o comprador deve ir.
-   * pedido: { principal, adicional (ou null), nome, email, telefone }
+   * pedido: { principal, adicional (ou null), metodo ("pix" | "card"), nome, email, telefone, cpf }
+   *
+   * A API da InfinitePay não recebe CPF nem a forma de pagamento escolhida (escolher a forma
+   * exige chave secreta, que só pode ficar num servidor). O CPF é validado na tela e fica
+   * pronto para quando houver servidor (nota fiscal, antifraude).
    */
   function criaLink(pedido) {
     var nsu = criaNsu(pedido.principal, pedido.adicional);
     var obrigado = new URL("obrigado.html", location.href).href;
 
     if (demo()) {
-      return Promise.resolve(obrigado + "?demo=1&order_nsu=" + encodeURIComponent(nsu) + "&capture_method=pix");
+      return Promise.resolve(obrigado + "?demo=1&order_nsu=" + encodeURIComponent(nsu) + "&capture_method=" + (pedido.metodo === "card" ? "credit_card" : "pix"));
     }
 
     var items = [{ description: "Pacote " + pedido.principal.nome + " · 30 vídeos", price: centavos(pedido.principal.preco), quantity: 1 }];

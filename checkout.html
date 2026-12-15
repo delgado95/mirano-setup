@@ -71,7 +71,7 @@ h1 { font-size: clamp(1.8rem, 3.4vw, 2.4rem); font-weight: 800; letter-spacing: 
 .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .full { grid-column: 1 / -1; }
 @media (max-width: 520px) { .fields { grid-template-columns: 1fr; } }
-.field { display: grid; gap: 6px; min-width: 0; }
+.field { display: grid; gap: 6px; min-width: 0; align-content: start; }
 .field label { font-size: .88rem; font-weight: 700; color: #D8D2CA; }
 .field input, .field select {
   width: 100%; background: var(--field); border: 1px solid var(--line-2); border-radius: 12px;
@@ -83,15 +83,46 @@ h1 { font-size: clamp(1.8rem, 3.4vw, 2.4rem); font-weight: 800; letter-spacing: 
 .err { color: var(--red); font-size: .82rem; font-weight: 600; min-height: 0; }
 .err:empty { display: none; }
 
-/* Pagamento */
+/* Métodos: Pix ou cartão. A escolha muda o painel e o texto do botão. */
+.methods { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+@media (max-width: 440px) { .methods { grid-template-columns: 1fr; } }
+.method { display: flex; align-items: center; gap: 12px; text-align: left; cursor: pointer; background: var(--field); border: 1.5px solid var(--line-2); border-radius: 14px; padding: 14px 16px; }
+.method svg { width: 26px; height: 26px; flex: none; }
+.method strong { display: block; font-size: 1rem; }
+.method small { color: var(--muted); font-size: .8rem; }
+.method[aria-checked="true"] { border-color: var(--orange); background: rgba(194,155,110,.07); }
+.method .radio { margin-left: auto; width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--line-2); flex: none; }
+.method[aria-checked="true"] .radio { border-color: var(--orange); box-shadow: inset 0 0 0 4px var(--panel), inset 0 0 0 10px var(--orange); }
+
 .pay-info { display: grid; gap: 10px; background: var(--field); border: 1px dashed var(--line-2); border-radius: 14px; padding: 16px; }
 .pay-info div { display: grid; grid-template-columns: 20px 1fr; gap: 10px; color: var(--muted); font-size: .95rem; }
 .pay-info svg { width: 18px; height: 18px; color: var(--green); margin-top: 2px; }
-.pay-methods { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
-.pay-methods span { display: inline-flex; align-items: center; gap: 8px; background: var(--field); border: 1px solid var(--line-2); border-radius: 999px; padding: 8px 14px; font-weight: 600; font-size: .9rem; }
-.pay-methods svg { width: 20px; height: 20px; }
+.pay-info .pix-ic { color: var(--pix); }
+
+/* Prévia do cartão: mostra o nome do comprador; o número é digitado na InfinitePay. */
+.cc-wrap { display: grid; grid-template-columns: minmax(0, 300px) 1fr; gap: 20px; align-items: center; margin-bottom: 16px; }
+@media (max-width: 600px) { .cc-wrap { grid-template-columns: 1fr; } }
+.cc { position: relative; aspect-ratio: 1.586; width: 100%; border-radius: 18px; padding: 18px 20px;
+  background: radial-gradient(120% 90% at 100% 0%, #D2B48C 0%, #6B5A3E 28%, #12414B 68%); display: flex; flex-direction: column; justify-content: space-between;
+  box-shadow: 0 20px 40px -18px rgba(0,0,0,.6); overflow: hidden; animation: cc-in .45s cubic-bezier(.2,1.2,.4,1); }
+@keyframes cc-in { from { transform: translateY(10px) rotate(-3deg); opacity: 0; } }
+.cc::after { content: ""; position: absolute; inset: 0; background-image: linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px); background-size: 22px 22px; pointer-events: none; }
+.cc > * { position: relative; z-index: 1; }
+.cc-top { display: flex; justify-content: space-between; align-items: center; }
+.chip-ic { width: 38px; height: 28px; border-radius: 6px; background: linear-gradient(135deg, #E9CF8B, #B8964A); }
+.brand { font-weight: 800; font-size: .95rem; letter-spacing: .02em; text-transform: uppercase; opacity: .95; }
+.cc-num { font-size: clamp(1rem, 4.2vw, 1.25rem); font-weight: 700; letter-spacing: .12em; font-variant-numeric: tabular-nums; }
+.cc-bottom { display: flex; justify-content: space-between; gap: 12px; font-size: .74rem; text-transform: uppercase; letter-spacing: .06em; }
+.cc-bottom small { display: block; opacity: .65; font-size: .6rem; }
+.cc-bottom span { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 170px; display: block; }
+.flags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.flags span { font-size: .72rem; font-weight: 700; letter-spacing: .03em; border: 1px solid var(--line-2); border-radius: 6px; padding: 3px 8px; color: #D8D2CA; }
+.cc-side { display: grid; gap: 6px; }
+.cc-side strong { font-size: 1rem; }
+.cc-side p { margin: 0; color: var(--muted); font-size: .9rem; }
+
 .pay-err { margin: 14px 0 0; background: rgba(255,107,107,.1); border: 1px solid rgba(255,107,107,.4); color: #FFB3B3; border-radius: 12px; padding: 12px 14px; font-size: .9rem; }
-.opt { color: var(--muted); font-weight: 500; }
+.next { color: var(--muted); font-size: .85rem; text-align: center; margin: 12px 0 0; }
 
 .pay-btn {
   width: 100%; margin-top: 22px; display: inline-flex; align-items: center; justify-content: center; gap: 10px;
@@ -175,24 +206,56 @@ h1 { font-size: clamp(1.8rem, 3.4vw, 2.4rem); font-weight: 800; letter-spacing: 
           <div class="fields">
             <div class="field full"><label for="nome">Nome completo</label><input id="nome" autocomplete="name" placeholder="Como está no seu documento"><span class="err"></span></div>
             <div class="field full"><label for="email">E-mail</label><input id="email" type="email" autocomplete="email" placeholder="voce@email.com"><span class="err"></span></div>
-            <div class="field full"><label for="tel">WhatsApp <span class="opt">(opcional)</span></label><input id="tel" inputmode="tel" autocomplete="tel" placeholder="(00) 00000-0000" maxlength="15"><span class="err"></span></div>
+            <div class="field"><label for="cpf">CPF</label><input id="cpf" inputmode="numeric" placeholder="000.000.000-00" maxlength="14"><span class="err"></span></div>
+            <div class="field"><label for="tel">WhatsApp</label><input id="tel" inputmode="tel" autocomplete="tel" placeholder="(00) 00000-0000" maxlength="15"><span class="err"></span></div>
           </div>
         </div>
 
         <div class="box">
           <p class="box-title"><span class="n">2</span>Pagamento</p>
-          <div class="pay-methods">
-            <span><svg aria-hidden="true"><use href="#i-pix"/></svg>Pix</span>
-            <span><svg aria-hidden="true"><use href="#i-card"/></svg>Cartão de crédito</span>
-          </div>
-          <div class="pay-info">
-            <div><svg aria-hidden="true"><use href="#i-lock"/></svg>Você vai para o ambiente seguro da InfinitePay para escolher Pix ou cartão.</div>
-            <div><svg aria-hidden="true"><use href="#i-bolt"/></svg>Depois de pagar, volta para cá e recebe o link dos vídeos na hora.</div>
-            <div><svg aria-hidden="true"><use href="#i-check"/></svg>Não guardamos dados do seu cartão.</div>
+          <div class="methods" role="radiogroup" aria-label="Forma de pagamento">
+            <button class="method" type="button" role="radio" data-m="pix" aria-checked="true">
+              <svg aria-hidden="true"><use href="#i-pix"/></svg>
+              <span><strong>Pix</strong><small>Aprovação na hora</small></span><span class="radio"></span>
+            </button>
+            <button class="method" type="button" role="radio" data-m="card" aria-checked="false">
+              <svg aria-hidden="true"><use href="#i-card"/></svg>
+              <span><strong>Cartão de crédito</strong><small>Em até 12x</small></span><span class="radio"></span>
+            </button>
           </div>
 
-          <button class="pay-btn" type="submit" id="pay"><svg aria-hidden="true"><use href="#i-lock"/></svg><span id="pay-label">Ir para o pagamento</span></button>
+          <div id="pane-pix">
+            <div class="pay-info">
+              <div><svg aria-hidden="true" class="pix-ic"><use href="#i-bolt"/></svg>O acesso é liberado assim que o Pix cai, em poucos segundos.</div>
+              <div><svg aria-hidden="true"><use href="#i-check"/></svg>Na próxima tela aparecem o QR Code e o código copia e cola.</div>
+              <div><svg aria-hidden="true"><use href="#i-check"/></svg>Pague pelo app do seu banco.</div>
+            </div>
+          </div>
+
+          <div id="pane-card" hidden>
+            <div class="cc-wrap">
+              <div class="cc" aria-hidden="true">
+                <div class="cc-top"><span class="chip-ic"></span><span class="brand">Crédito</span></div>
+                <div class="cc-num">•••• •••• •••• ••••</div>
+                <div class="cc-bottom">
+                  <div><small>Titular</small><span id="cc-name">Seu nome</span></div>
+                  <div><small>Validade</small><span>MM/AA</span></div>
+                </div>
+              </div>
+              <div class="cc-side">
+                <strong>Pague em até 12x</strong>
+                <p>Você digita os dados do cartão e escolhe as parcelas na próxima tela, no ambiente seguro da InfinitePay.</p>
+                <div class="flags" aria-label="Bandeiras aceitas"><span>Visa</span><span>Mastercard</span><span>Elo</span><span>Amex</span><span>Hipercard</span></div>
+              </div>
+            </div>
+            <div class="pay-info">
+              <div><svg aria-hidden="true"><use href="#i-lock"/></svg>Os dados do cartão não passam pelo nosso site.</div>
+            </div>
+          </div>
+
+          <button class="pay-btn" type="submit" id="pay"><svg aria-hidden="true"><use href="#i-lock"/></svg><span id="pay-label">Pagar</span></button>
           <p class="pay-err" id="pay-err" role="alert" hidden></p>
+          <p class="next" id="next"></p>
           <p class="terms">Ao continuar, você concorda com os termos de uso. Garantia de 7 dias.</p>
         </div>
       </form>
@@ -245,7 +308,7 @@ h1 { font-size: clamp(1.8rem, 3.4vw, 2.4rem); font-weight: 800; letter-spacing: 
   var pack = PACOTES.filter(function (p) { return p.id === id; })[0] || PACOTES[0];
   var area = AREAS[pack.area];
   var extra = Pagamento.adicionalDe(pack);
-  var state = { bump: false };
+  var state = { bump: false, method: "pix" };
 
   $("demo").hidden = !Pagamento.demo();
   $("p-nome").textContent = "Pacote " + pack.nome;
@@ -266,34 +329,87 @@ h1 { font-size: clamp(1.8rem, 3.4vw, 2.4rem); font-weight: 800; letter-spacing: 
   }
 
   function total() { return pack.preco + (state.bump && extra ? PRECO_ADICIONAL : 0); }
-  function renderTotals() {
+  function render() {
+    var pix = state.method === "pix";
     $("l-bump").hidden = !state.bump;
     $("total").textContent = brl(total());
-    $("pay-label").textContent = "Ir para o pagamento · " + brl(total());
+    $("pay-label").textContent = (pix ? "Pagar com Pix · " : "Pagar com cartão · ") + brl(total());
+    $("next").textContent = pix
+      ? "Na próxima tela, da InfinitePay, você vê o QR Code do Pix."
+      : "Na próxima tela, da InfinitePay, você digita os dados do cartão.";
+    $("pane-pix").hidden = !pix;
+    $("pane-card").hidden = pix;
   }
-  $("bump-cb").addEventListener("change", function (e) { state.bump = e.target.checked; renderTotals(); });
+  $("bump-cb").addEventListener("change", function (e) { state.bump = e.target.checked; render(); });
 
-  // Máscara e validação
-  $("tel").addEventListener("input", function () {
-    var v = digits(this.value).slice(0, 11);
-    if (v.length > 10) v = v.replace(/(\d{2})(\d{5})(\d{0,4})/, "($1) $2-$3");
-    else if (v.length > 6) v = v.replace(/(\d{2})(\d{4})(\d{0,4})/, "($1) $2-$3");
-    else if (v.length > 2) v = v.replace(/(\d{2})(\d+)/, "($1) $2");
-    this.value = v; clearErr(this);
+  // Pix ou cartão (setas do teclado também trocam, como num grupo de rádio)
+  var methods = [].slice.call(document.querySelectorAll(".method"));
+  function pick(b, focus) {
+    state.method = b.getAttribute("data-m");
+    methods.forEach(function (x) { x.setAttribute("aria-checked", String(x === b)); x.tabIndex = x === b ? 0 : -1; });
+    if (focus) b.focus();
+    render();
+  }
+  methods.forEach(function (b, i) {
+    b.addEventListener("click", function () { pick(b); });
+    b.addEventListener("keydown", function (e) {
+      if (["ArrowRight", "ArrowDown", "ArrowLeft", "ArrowUp"].indexOf(e.key) < 0) return;
+      e.preventDefault();
+      var d = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : -1;
+      pick(methods[(i + d + methods.length) % methods.length], true);
+    });
+  });
+  methods[1].tabIndex = -1;
+
+  // Máscaras
+  function mask(el, fn) { el.addEventListener("input", function () { el.value = fn(el.value); clearErr(el); }); }
+  mask($("cpf"), function (v) { v = digits(v).slice(0, 11); return v.replace(/(\d{3})(\d)/, "$1.$2").replace(/(\d{3})(\d)/, "$1.$2").replace(/(\d{3})(\d{1,2})$/, "$1-$2"); });
+  mask($("tel"), function (v) {
+    v = digits(v).slice(0, 11);
+    if (v.length > 10) return v.replace(/(\d{2})(\d{5})(\d{0,4})/, "($1) $2-$3");
+    if (v.length > 6) return v.replace(/(\d{2})(\d{4})(\d{0,4})/, "($1) $2-$3");
+    if (v.length > 2) return v.replace(/(\d{2})(\d+)/, "($1) $2");
+    return v;
   });
   ["nome", "email"].forEach(function (k) { $(k).addEventListener("input", function () { clearErr($(k)); }); });
+  $("nome").addEventListener("input", function () { $("cc-name").textContent = this.value.trim() || "Seu nome"; });
 
-  function setErr(el, msg) { var f = el.closest(".field"); f.classList.add("bad"); f.querySelector(".err").textContent = msg; }
-  function clearErr(el) { var f = el.closest(".field"); if (!f) return; f.classList.remove("bad"); f.querySelector(".err").textContent = ""; }
+  // Validação
+  function setErr(el, msg) { var f = el.closest(".field"); f.classList.add("bad"); f.querySelector(".err").textContent = msg; el.setAttribute("aria-invalid", "true"); }
+  function clearErr(el) { var f = el.closest(".field"); if (!f) return; f.classList.remove("bad"); f.querySelector(".err").textContent = ""; el.removeAttribute("aria-invalid"); }
+  function cpfOk(c) {
+    c = digits(c);
+    if (c.length !== 11 || /^(\d)\1+$/.test(c)) return false;
+    for (var t = 9; t < 11; t++) {
+      var s = 0;
+      for (var i = 0; i < t; i++) s += +c[i] * (t + 1 - i);
+      if (((s * 10) % 11) % 10 !== +c[t]) return false;
+    }
+    return true;
+  }
+  function telOk(t) {
+    t = digits(t);
+    if (t.length < 10 || t.length > 11) return false;
+    if (+t.slice(0, 2) < 11 || t[2] === "0") return false;          // DDD de 11 a 99, número não começa com 0
+    return t.length === 10 || t[2] === "9";                          // celular com 11 dígitos começa com 9
+  }
+  var checks = {
+    nome:  function (v) { v = v.trim(); return v.split(/\s+/).length >= 2 && /^[A-Za-zÀ-ÖØ-öø-ÿ' .-]+$/.test(v) ? "" : "Escreva nome e sobrenome, só com letras."; },
+    email: function (v) { return /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(v.trim()) ? "" : "Confira o e-mail. É por ele que você recebe o acesso."; },
+    cpf:   function (v) { return cpfOk(v) ? "" : "CPF inválido. Confira os números."; },
+    tel:   function (v) { return telOk(v) ? "" : "Informe DDD e número, como (11) 98888-7777."; }
+  };
+  Object.keys(checks).forEach(function (k) {
+    $(k).addEventListener("blur", function () { if ($(k).value) { var m = checks[k]($(k).value); if (m) setErr($(k), m); } });
+  });
   function validate() {
-    var ok = true, first = null;
-    function fail(el, msg) { setErr(el, msg); ok = false; if (!first) first = el; }
-    if ($("nome").value.trim().split(/\s+/).length < 2) fail($("nome"), "Escreva nome e sobrenome.");
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test($("email").value.trim())) fail($("email"), "Confira o e-mail.");
-    var t = digits($("tel").value);
-    if (t && t.length < 10) fail($("tel"), "Informe DDD e número, ou deixe em branco.");
+    var first = null;
+    Object.keys(checks).forEach(function (k) {
+      var m = checks[k]($(k).value);
+      if (m) { setErr($(k), m); if (!first) first = $(k); }
+    });
     if (first) first.focus();
-    return ok;
+    return !first;
   }
 
   var MSG = {
@@ -312,9 +428,11 @@ h1 { font-size: clamp(1.8rem, 3.4vw, 2.4rem); font-weight: 800; letter-spacing: 
     Pagamento.criaLink({
       principal: pack,
       adicional: state.bump ? extra : null,
+      metodo: state.method,
       nome: $("nome").value.trim(),
       email: $("email").value.trim(),
-      telefone: $("tel").value
+      telefone: $("tel").value,
+      cpf: digits($("cpf").value)
     }).then(function (url) {
       location.href = url;
     }).catch(function (err) {
@@ -322,11 +440,11 @@ h1 { font-size: clamp(1.8rem, 3.4vw, 2.4rem); font-weight: 800; letter-spacing: 
       $("pay-err").hidden = false;
       btn.disabled = false;
       btn.innerHTML = '<svg aria-hidden="true"><use href="#i-lock"/></svg><span id="pay-label"></span>';
-      renderTotals();
+      render();
     });
   });
 
-  renderTotals();
+  render();
 })();
 </script>
 </body>

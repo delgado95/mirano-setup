@@ -40,26 +40,34 @@ bash ferramentas/gerar-imagens.sh
 
 ## Pagamentos (InfinitePay)
 
-O checkout usa o Checkout Integrado da InfinitePay. Pix e cartão acontecem na página da InfinitePay. O site não guarda dados de cartão.
+A tela de pagamento (`checkout.html`) valida nome, e-mail, CPF e WhatsApp, e o comprador escolhe Pix ou cartão. Ao clicar em pagar, ele vai para a página da InfinitePay. Lá aparecem o QR Code do Pix ou os campos do cartão. A InfinitePay não aceita cartão digitado em site de terceiros, então os dados do cartão nunca passam pelo nosso site.
 
-1. Na conta InfinitePay, ative o checkout externo (Configurações > Checkout).
-2. Em `pagamento.js`, preencha `infiniteTag` com a sua InfiniteTag, sem o `$`.
-3. Em `pacotes.js`, preencha o `drive` de cada pacote.
+### Passo a passo para ligar
 
-Como funciona:
+1. **Conta.** Tenha uma conta InfinitePay (CPF ou CNPJ) com a sua InfiniteTag, o `$nome` que aparece no app.
+2. **Ativar o checkout.** No app ou em app.infinitepay.io, vá em Configurações > Checkout e ative o checkout externo. Sem isso, a API responde `external_checkout_not_enabled`.
+3. **InfiniteTag.** Em `pagamento.js`, preencha `infiniteTag` com a sua tag, sem o `$`.
+4. **Pastas dos vídeos.** Para cada pacote, crie uma pasta no Google Drive com "qualquer pessoa com o link pode ver". Cole o link no campo `drive` do pacote em `pacotes.js`.
+5. **Preços.** Confira `preco` em `pacotes.js` e `PRECO_ADICIONAL` (a oferta do checkout).
+6. **Gerar e publicar.** Rode `node build.js`, faça o commit e leve para a `main`. O GitHub Pages publica sozinho.
+7. **Teste real.** A InfinitePay não tem ambiente de testes. Mude por um momento um preço para R$ 1,00, compre com Pix, confira se a página de obrigado mostra o pacote, depois volte o preço e estorne pelo app.
 
-1. `checkout.html` cria o link de pagamento na API da InfinitePay. O pedido (pacotes comprados) vai no `order_nsu`.
-2. O comprador paga e volta para `obrigado.html`.
-3. `obrigado.html` confere o pagamento em `payment_check`, compara o valor pago com o pedido e mostra os links dos pacotes.
+### Como funciona por dentro
 
-Sem a InfiniteTag, o fluxo roda em modo demonstração e nenhum pagamento é criado. A InfinitePay não tem ambiente de testes: para testar de verdade, faça uma compra real (mínimo de R$ 1,00).
+1. `checkout.html` valida os campos e chama `Pagamento.criaLink`, em `pagamento.js`. Ele cria o link na API `POST /links` com os itens, o nome, o e-mail e o telefone. Os pacotes comprados vão codificados no `order_nsu`.
+2. O comprador paga e volta para `obrigado.html` com `order_nsu`, `slug`, `transaction_nsu` e `capture_method` na URL.
+3. `obrigado.html` chama `POST /payment_check`, confere se o valor pago cobre o pedido e só então mostra os links dos drives.
 
-Limitações desta versão sem servidor:
+Sem a InfiniteTag, tudo roda em modo demonstração e nenhum pagamento é criado.
 
-- Os links dos drives ficam no código do site. Quem procurar consegue achar.
-- Se o comprador fechar a página antes de voltar, ele não vê os links. Confira as vendas no app da InfinitePay e mande o acesso por e-mail.
+### Limitações (site sem servidor)
 
-Para resolver as duas, o próximo passo é uma função de servidor (Cloudflare Workers, por exemplo) que recebe o webhook da InfinitePay e manda o acesso por e-mail.
+- A API não recebe CPF. Ele é validado na tela, mas ainda não é guardado em lugar nenhum.
+- A escolha entre Pix e cartão serve para orientar o comprador. Na página da InfinitePay ele ainda pode trocar a forma de pagamento. Travar a forma exige a chave secreta da API, que só pode ficar num servidor.
+- Os links dos drives ficam no código do site.
+- Se o comprador fechar a aba antes de voltar, ele não vê os links. Confira as vendas no app e mande o acesso por e-mail.
+
+Próximo passo para resolver tudo isso: uma função gratuita no Cloudflare Workers. Ela cria o link com a chave secreta, guarda nome, e-mail e CPF, recebe o webhook de pagamento aprovado e manda o acesso por e-mail.
 
 ## Publicação
 
