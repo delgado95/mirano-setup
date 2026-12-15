@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Obrigado · Mirano Setup</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700&display=swap">
+<style>
+/* Layout: página de retorno do pagamento. */
+:root {
+  --bg: #0F3942;
+  --panel: #12414B;
+  --panel-2: #174B56;
+  --field: #0D3239;
+  --line: #1F5562;
+  --line-2: #2B6573;
+  --fg: #F4F1EC;
+  --muted: #A6C1C6;
+  --orange: #D2B48C;
+  --orange-2: #E3C9A1;
+  --lime: #D6F54A;
+  --green: #6BDB8B;
+  --red: #FF6B6B;
+  --pix: #32BCAD;
+  --font: "Lexend", "Segoe UI", system-ui, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+:root { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+body { background: var(--bg); color: var(--fg); font-family: var(--font); font-size: 16px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+[hidden] { display: none !important; }
+a { color: inherit; }
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
+
+.band { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.wrap { max-width: 1040px; margin: 0 auto; }
+
+.demo { background: #0C2F37; color: #E3C9A1; font-size: .88rem; font-weight: 600; text-align: center; }
+.demo .wrap { padding-block: 8px; }
+
+header.band { border-bottom: 1px solid var(--line); }
+header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 16px; }
+.logo { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; }
+.logo svg { width: 44px; height: 30px; flex: none; }
+.wordmark { display: grid; line-height: 1; }
+.wordmark b { font-weight: 800; letter-spacing: .2em; font-size: 1rem; }
+.wordmark span { font-weight: 600; letter-spacing: .42em; font-size: .62rem; color: var(--orange); margin-top: 4px; }
+.safe { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-size: .9rem; font-weight: 600; }
+.safe svg { width: 16px; height: 16px; color: var(--green); }
+
+main.band { padding-block: 32px 72px; }
+.grid { display: grid; grid-template-columns: 1.25fr .9fr; gap: 28px; align-items: start; }
+@media (max-width: 880px) { .grid { grid-template-columns: 1fr; } .summary { order: -1; } }
+
+h1 { font-size: clamp(1.8rem, 3.4vw, 2.4rem); font-weight: 800; letter-spacing: -0.03em; line-height: 1.05; margin: 0 0 6px; }
+.it { color: var(--orange); }
+.sub { color: var(--muted); margin: 0 0 24px; }
+
+.box { background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: clamp(18px, 3vw, 26px); }
+.box + .box { margin-top: 16px; }
+.box-title { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.1rem; margin: 0 0 18px; letter-spacing: -0.01em; }
+.box-title .n { width: 26px; height: 26px; border-radius: 50%; background: rgba(194,155,110,.15); color: var(--orange); display: grid; place-items: center; font-size: .85rem; }
+
+.fields { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.full { grid-column: 1 / -1; }
+@media (max-width: 520px) { .fields { grid-template-columns: 1fr; } }
+.field { display: grid; gap: 6px; min-width: 0; }
+.field label { font-size: .88rem; font-weight: 700; color: #D8D2CA; }
+.field input, .field select {
+  width: 100%; background: var(--field); border: 1px solid var(--line-2); border-radius: 12px;
+  padding: 14px 14px; font-size: 1rem; font-weight: 500; outline: none; transition: border-color .15s ease;
+}
+.field input::placeholder { color: #6F675F; }
+.field input:focus, .field select:focus { border-color: var(--orange); }
+.field.bad input { border-color: var(--red); }
+.err { color: var(--red); font-size: .82rem; font-weight: 600; min-height: 0; }
+.err:empty { display: none; }
+
+/* Obrigado: um cartão central que muda entre verificando, aprovado e pendente. */
+main.band { padding-block: 40px 80px; }
+.state { max-width: 600px; margin: 0 auto; text-align: center; display: grid; gap: 16px; justify-items: center; }
+.badge { width: 84px; height: 84px; border-radius: 50%; display: grid; place-items: center; }
+.badge svg { width: 42px; height: 42px; }
+.badge.ok { background: rgba(107,219,139,.14); color: var(--green); animation: pop .5s cubic-bezier(.2,1.6,.4,1); }
+.badge.wait { background: rgba(210,180,140,.14); color: var(--orange); }
+@keyframes pop { from { transform: scale(.4); opacity: 0; } }
+.spin { width: 40px; height: 40px; border-radius: 50%; border: 3px solid var(--line-2); border-top-color: var(--orange); animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.state h1 { margin: 0; }
+.state > p { color: var(--muted); margin: 0; }
+.box { width: 100%; text-align: left; }
+.lines { display: grid; gap: 10px; font-variant-numeric: tabular-nums; }
+.line { display: flex; justify-content: space-between; gap: 12px; color: var(--muted); }
+.line.total { color: var(--fg); font-weight: 800; font-size: 1.2rem; padding-top: 10px; border-top: 1px solid var(--line); margin-top: 4px; }
+.packs { display: grid; gap: 12px; }
+.pk { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; background: var(--field); border: 1px solid var(--line-2); border-radius: 14px; padding: 14px 16px; }
+.pk strong { display: block; }
+.pk small { color: var(--muted); }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; font-weight: 800; border-radius: 10px; padding: 12px 18px; background: var(--orange); color: #0A1E28; border: 0; cursor: pointer; white-space: nowrap; }
+.btn svg { width: 16px; height: 16px; }
+.btn.ghost { background: transparent; color: var(--fg); border: 1px solid var(--line-2); font-weight: 700; }
+.btn.ghost:hover { border-color: var(--muted); }
+.soon { color: var(--muted); font-size: .85rem; font-weight: 600; text-align: right; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+@media (max-width: 480px) { .pk { grid-template-columns: 1fr; } .soon { text-align: left; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-check" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="i-pix" viewBox="0 0 24 24"><path fill="#32BCAD" d="M17.6 16.9a2.9 2.9 0 0 1-2.1-.9l-3-3a.6.6 0 0 0-.8 0l-3 3a2.9 2.9 0 0 1-2.1.9H6l3.8 3.8a3 3 0 0 0 4.3 0l3.8-3.8zM6.6 7.1c.8 0 1.5.3 2.1.9l3 3a.6.6 0 0 0 .8 0l3-3c.6-.6 1.3-.9 2.1-.9h.4l-3.8-3.8a3 3 0 0 0-4.3 0L6.1 7.1zm14.1 2.8-2.3-2.3h-.8c-.5 0-1 .2-1.4.6l-3 3a1.6 1.6 0 0 1-2.3 0l-3-3c-.4-.4-.9-.6-1.4-.6h-1L3.3 9.9a3 3 0 0 0 0 4.3l2.2 2.2h1c.5 0 1-.2 1.4-.6l3-3a1.6 1.6 0 0 1 2.3 0l3 3c.4.4.9.6 1.4.6h.8l2.3-2.3a3 3 0 0 0 0-4.2z"/></symbol>
+  <symbol id="i-card" viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="#C29B6E" stroke-width="1.8"/><path d="M2.5 9.5h19" stroke="#C29B6E" stroke-width="2.4"/><path d="M6 15h4" stroke="#C29B6E" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path fill="currentColor" d="M13 2 4.5 13.5H11L10 22l8.5-11.5H12z"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m4 7 8 6 8-6" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M19 12H5m5-5-5 5 5 5"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" d="M8 5.5v13l10.5-6.5z"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+</svg>
+
+
+<div class="demo band" id="demo" hidden><div class="wrap">Modo demonstração: nenhum pagamento foi feito.</div></div>
+
+<header class="band">
+  <div class="wrap">
+    <a class="logo" href="index.html#pacotes" aria-label="Voltar aos pacotes da Mirano Setup">
+      <svg viewBox="80 110 490 330" aria-hidden="true">
+        <defs><linearGradient id="gold-g" x1="0" x2="1"><stop offset="0" stop-color="#A67C52"/><stop offset="1" stop-color="#D2AF86"/></linearGradient></defs>
+        <g fill="#F4EFE9"><polygon points="127,166 320,312 268,342 127,224"/><polygon points="129,282 144,294 144,404 129,410"/><polygon points="161,306 161,398 242,360"/></g>
+        <g fill="url(#gold-g)"><polygon points="93,224 260,349 247,357 108,247 108,419 93,423"/><path d="M133,423 C262,394 402,312 503,172 C428,306 300,388 133,423 Z"/><polygon points="456,262 508,205 508,422 456,397"/><circle cx="531" cy="141" r="22"/></g>
+      </svg>
+      <span class="wordmark"><b>MIRANO</b><span>SETUP</span></span>
+    </a>
+    <span class="safe"><svg aria-hidden="true"><use href="#i-lock"/></svg>Pagamento seguro</span>
+  </div>
+</header>
+
+<main class="band">
+  <div class="wrap">
+
+    <div class="state" id="s-check">
+      <span class="spin" aria-hidden="true"></span>
+      <h1>Confirmando seu <span class="it">pagamento</span></h1>
+      <p>Isso leva só alguns segundos.</p>
+    </div>
+
+    <div class="state" id="s-ok" hidden>
+      <span class="badge ok"><svg aria-hidden="true"><use href="#i-check"/></svg></span>
+      <h1>Pagamento <span class="it">aprovado</span></h1>
+      <p>Seus vídeos já estão liberados. Salve esta página ou o link da pasta.</p>
+      <div class="box"><p class="box-title">Seus pacotes</p><div class="packs" id="packs"></div></div>
+      <div class="box"><p class="box-title">Resumo</p><div class="lines" id="lines"></div></div>
+      <div class="row">
+        <a class="btn ghost" id="receipt" target="_blank" rel="noopener" hidden>Ver comprovante</a>
+        <a class="btn ghost" href="index.html#pacotes"><svg aria-hidden="true"><use href="#i-left"/></svg>Ver outros pacotes</a>
+      </div>
+    </div>
+
+    <div class="state" id="s-wait" hidden>
+      <span class="badge wait"><svg aria-hidden="true"><use href="#i-clock"/></svg></span>
+      <h1>Ainda não recebemos a <span class="it">confirmação</span></h1>
+      <p>Se você acabou de pagar, aguarde um instante e confira de novo. Pix costuma cair em segundos.</p>
+      <div class="row">
+        <button class="btn" type="button" id="retry">Conferir de novo</button>
+        <a class="btn ghost" id="receipt-wait" target="_blank" rel="noopener" hidden>Ver comprovante</a>
+      </div>
+    </div>
+
+    <div class="state" id="s-bad" hidden>
+      <span class="badge wait"><svg aria-hidden="true"><use href="#i-clock"/></svg></span>
+      <h1>Pedido não <span class="it">encontrado</span></h1>
+      <p>Este link não tem os dados de um pedido. Se você pagou, guarde o comprovante e fale com a gente.</p>
+      <a class="btn ghost" href="index.html#pacotes"><svg aria-hidden="true"><use href="#i-left"/></svg>Voltar aos pacotes</a>
+    </div>
+
+  </div>
+</main>
+
+<script src="pacotes.js"></script>
+<script src="pagamento.js"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  function brl(v) { return v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" }); }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function safeUrl(u) { return /^https:\/\//.test(u || "") ? u : null; }
+
+  var q = new URLSearchParams(location.search);
+  var params = {
+    order_nsu: q.get("order_nsu"), slug: q.get("slug"), transaction_nsu: q.get("transaction_nsu"),
+    capture_method: q.get("capture_method"), receipt_url: q.get("receipt_url"), demo: q.get("demo") === "1"
+  };
+  $("demo").hidden = !params.demo;
+
+  function show(id) { ["s-check", "s-ok", "s-wait", "s-bad"].forEach(function (s) { $(s).hidden = s !== id; }); }
+  function receipt(el, url) { url = safeUrl(url); if (url) { el.href = url; el.hidden = false; } }
+
+  function aprovado(r) {
+    $("packs").innerHTML = r.pedido.itens.map(function (i) {
+      var p = i.pacote, drive = safeUrl(p.drive);
+      var acao = drive
+        ? '<a class="btn" href="' + esc(drive) + '" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-play"/></svg>Abrir vídeos</a>'
+        : '<span class="soon">Enviamos o link por e-mail em até 24 h.</span>';
+      return '<div class="pk"><div><strong>Pacote ' + esc(p.nome) + '</strong><small>30 vídeos · ' + esc(AREAS[p.area].nome) + '</small></div>' + acao + '</div>';
+    }).join("");
+    var forma = { pix: "Pix", credit_card: "Cartão de crédito" }[r.forma] || "InfinitePay";
+    $("lines").innerHTML = r.pedido.itens.map(function (i) {
+      return '<div class="line"><span>Pacote ' + esc(i.pacote.nome) + '</span><span>' + brl(i.preco) + '</span></div>';
+    }).join("") + '<div class="line"><span>Forma de pagamento</span><span>' + forma + '</span></div>'
+      + '<div class="line total"><span>Total</span><span>' + brl(r.pedido.total) + '</span></div>';
+    receipt($("receipt"), r.comprovante);
+    show("s-ok");
+  }
+
+  function confere() {
+    show("s-check");
+    Pagamento.confere(params).then(function (r) {
+      if (r.status === "pago") aprovado(r);
+      else if (r.status === "pendente") { receipt($("receipt-wait"), r.comprovante); show("s-wait"); }
+      else show("s-bad");
+    }).catch(function () { show("s-wait"); });
+  }
+  $("retry").addEventListener("click", confere);
+  confere();
+})();
+</script>
+</body>
+</html>

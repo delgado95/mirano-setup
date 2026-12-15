@@ -1,6 +1,7 @@
 User-agent: *
 Allow: /
 Disallow: /checkout.html
+Disallow: /obrigado.html
 Disallow: /src/
 Disallow: /ferramentas/
 
