@@ -199,7 +199,7 @@ h1 { font-size: clamp(1.8rem, 3.4vw, 2.4rem); font-weight: 800; letter-spacing: 
     <div class="grid" id="checkout">
       <form id="form" novalidate>
         <h1>Finalize sua <span class="it">compra</span></h1>
-        <p class="sub">O acesso aos vídeos é liberado assim que o pagamento é confirmado.</p>
+        <p class="sub">O acesso aos takes é liberado assim que o pagamento é confirmado.</p>
 
         <div class="box">
           <p class="box-title"><span class="n">1</span>Seus dados</p>
@@ -264,7 +264,7 @@ h1 { font-size: clamp(1.8rem, 3.4vw, 2.4rem); font-weight: 800; letter-spacing: 
         <div class="box">
           <p class="box-title">Seu pedido</p>
           <div class="prod">
-            <div class="cover" id="cover"><span>30 vídeos</span></div>
+            <div class="cover" id="cover"><span id="cover-n">takes 3D</span></div>
             <div><h2 id="p-nome">Pacote</h2><p id="p-area">Área</p></div>
           </div>
 
@@ -272,7 +272,7 @@ h1 { font-size: clamp(1.8rem, 3.4vw, 2.4rem); font-weight: 800; letter-spacing: 
             <input type="checkbox" id="bump-cb">
             <div>
               <strong>Leve também o pacote <span id="b-nome"></span></strong>
-              <p>Mais 30 vídeos por <span class="old" id="b-old"></span> <span class="new" id="b-new"></span>. Só nesta tela.</p>
+              <p>Mais <span id="b-n"></span> takes 3D por <span class="old" id="b-old"></span> <span class="new" id="b-new"></span>. Só nesta tela.</p>
             </div>
           </label>
 
@@ -283,7 +283,7 @@ h1 { font-size: clamp(1.8rem, 3.4vw, 2.4rem); font-weight: 800; letter-spacing: 
           </div>
 
           <div class="trust">
-            <div><svg aria-hidden="true"><use href="#i-check"/></svg>Acesso aos vídeos logo após o pagamento</div>
+            <div><svg aria-hidden="true"><use href="#i-check"/></svg>Acesso aos takes logo após o pagamento</div>
             <div><svg aria-hidden="true"><use href="#i-check"/></svg>Pagamento único, sem mensalidade</div>
             <div><svg aria-hidden="true"><use href="#i-check"/></svg>Garantia de 7 dias</div>
           </div>
@@ -312,7 +312,8 @@ h1 { font-size: clamp(1.8rem, 3.4vw, 2.4rem); font-weight: 800; letter-spacing: 
 
   $("demo").hidden = !Pagamento.demo();
   $("p-nome").textContent = "Pacote " + pack.nome;
-  $("p-area").textContent = area.nome + " · 30 vídeos";
+  $("p-area").textContent = area.nome + " · " + pack.takes.length + " takes 3D";
+  $("cover-n").textContent = pack.takes.length + " takes";
   $("cover").className = "cover art";
   $("cover").insertAdjacentHTML("afterbegin", ilustra(pack.id, "ilu"));
   $("l-main").textContent = "Pacote " + pack.nome;
@@ -323,12 +324,13 @@ h1 { font-size: clamp(1.8rem, 3.4vw, 2.4rem); font-weight: 800; letter-spacing: 
     $("bump").hidden = false;
     $("b-nome").textContent = extra.nome;
     $("b-old").textContent = brl(extra.preco);
-    $("b-new").textContent = brl(PRECO_ADICIONAL);
+    $("b-n").textContent = extra.takes.length;
+    $("b-new").textContent = brl(precoAdicional(extra));
     $("l-bump-n").textContent = "Pacote " + extra.nome;
-    $("l-bump-v").textContent = brl(PRECO_ADICIONAL);
+    $("l-bump-v").textContent = brl(precoAdicional(extra));
   }
 
-  function total() { return pack.preco + (state.bump && extra ? PRECO_ADICIONAL : 0); }
+  function total() { return pack.preco + (state.bump && extra ? precoAdicional(extra) : 0); }
   function render() {
     var pix = state.method === "pix";
     $("l-bump").hidden = !state.bump;

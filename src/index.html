@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!--wrap-end-->
-<title>Vídeos prontos para médicos e profissionais de saúde | Mirano Setup</title>
+<title>Animações 3D de anatomia para ortopedistas e fisioterapeutas | Mirano Setup</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="Pacotes com 30 vídeos educativos prontos para o Instagram de médicos, fisioterapeutas, dentistas e psicólogos. Compre só o tema que você atende: joelho, coluna, pele, ansiedade e mais.">
+<meta name="description" content="Takes 3D de anatomia e procedimentos para você explicar ao paciente com a sua voz. Pacotes de joelho e de punho e mão, em 9:16, sem texto e sem áudio, para Reels, TikTok e Shorts.">
 {{SEO}}
 <meta name="theme-color" content="#0F3942">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700&display=swap">
 <style>
-/* Layout: tema verde-petróleo do painel Mirano Atende, com dourado fosco; miolo de 1120px; hero com cards flutuando, faixa rolante, catálogo com 9 pacotes, passos, FAQ. */
+/* Layout: tema verde-petróleo do painel Mirano Atende, com dourado fosco; miolo de 1120px; hero com takes 3D rodando, faixa rolante de takes, catálogo, passos, FAQ. */
 :root {
   --bg: #0F3942;
   --panel: #12414B;
@@ -179,6 +179,18 @@ header .btn { margin-left: auto; padding: 12px 20px; font-size: .94rem; }
 .pack-cover:focus-within { outline: 2px solid var(--gold); outline-offset: -2px; }
 [hidden] { display: none !important; }
 
+/* Takes 3D em loop */
+.vid-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.shade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(12,47,55,.55), rgba(12,47,55,0) 32%, rgba(12,47,55,0) 58%, rgba(12,47,55,.9)); }
+.pack-cover { height: 230px; }
+.pack-cover h3 { position: relative; z-index: 1; }
+.reel .ttl, .reel .tag, .reel .bar, .mini p, .mini span { z-index: 1; }
+.soon { background: var(--panel); border: 1px dashed var(--line-2); border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 14px; justify-content: center; }
+.soon h3 { font-size: 1.3rem; }
+.soon p { color: var(--muted); font-size: .95rem; margin: 0; }
+.soon .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.soon .chips span { border: 1px solid var(--line-2); border-radius: 999px; padding: 5px 12px; font-size: .88rem; color: var(--gold-hi); }
+
 /* Para quem é */
 .who { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
 .who-item { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 22px; display: grid; gap: 8px; align-content: start; }
@@ -281,7 +293,7 @@ footer .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-cont
 
 <div class="topbar band" id="topbar">
   <div class="wrap">
-    <span>Cada pacote tem 30 vídeos sobre um único tema.</span>
+    <span>Animações 3D de joelho e de punho e mão. Sem texto e sem áudio, para você narrar.</span>
     <a href="#pacotes">Ver os pacotes</a>
     <button class="close" type="button" aria-label="Fechar aviso" onclick="document.getElementById('topbar').hidden = true">×</button>
   </div>
@@ -308,54 +320,52 @@ footer .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-cont
 <section class="band hero">
   <div class="wrap">
     <div class="hero-copy">
-      <span class="label">Vídeos para profissionais de saúde</span>
-      <h1>30 vídeos sobre o tema que você atende, <span class="gold">prontos para postar.</span></h1>
-      <p class="lead">Joelho, coluna, pele, ansiedade. Escolha o pacote da sua área, pague uma vez e receba os vídeos no seu e-mail.</p>
+      <span class="label">Animações 3D para profissionais de saúde</span>
+      <h1>Mostre ao paciente o que você explica, <span class="gold">com a sua voz.</span></h1>
+      <p class="lead">Takes 3D de anatomia, infiltrações e cirurgias. Sem texto e sem áudio: você grava a explicação, coloca o take por baixo e posta no seu perfil.</p>
       <div class="buy-row">
         <a class="btn btn-gold" href="#pacotes">Escolher meu pacote <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
-        <div class="buy-price"><small>cada pacote por</small><strong>{{PRECO_MIN}}</strong></div>
+        <div class="buy-price"><small>pacotes a partir de</small><strong>{{PRECO_MIN}}</strong></div>
       </div>
-      <p class="notice"><svg aria-hidden="true"><use href="#i-check"/></svg><span><b>Acesso no mesmo dia.</b> O link chega no seu e-mail assim que o pagamento é confirmado.</span></p>
+      <p class="notice"><svg aria-hidden="true"><use href="#i-check"/></svg><span><b>Acesso no mesmo dia.</b> O link da pasta com os takes aparece assim que o pagamento é confirmado.</span></p>
     </div>
 
     <div class="scene" aria-hidden="true">
       <div class="card pack-float">
         <div class="pf-head">
           <span class="sw art" data-ilu="joelho"></span>
-          <div><strong>Pacote Joelho</strong><small>Ortopedia · 30 vídeos</small></div>
+          <div><strong>Pacote Joelho</strong><small>Ortopedia · 24 takes 3D</small></div>
         </div>
         <div class="files">
-          <div class="file"><span>dor-ao-descer-escada.mp4</span><span>00:42</span></div>
-          <div class="file"><span>menisco-o-que-e.mp4</span><span>00:38</span></div>
-          <div class="file"><span>joelho-estalando.mp4</span><span>00:31</span></div>
-          <div class="file"><span>mais 27 vídeos</span><span></span></div>
+          <div class="file"><span>acido-hialuronico.mp4</span><span>00:08</span></div>
+          <div class="file"><span>sutura-de-menisco.mp4</span><span>00:08</span></div>
+          <div class="file"><span>protese-total.mp4</span><span>00:08</span></div>
+          <div class="file"><span>mais 21 takes</span><span></span></div>
         </div>
-        <div class="pf-foot"><strong>R$ 29,90</strong><span>Comprar</span></div>
+        <div class="pf-foot"><strong>9:16 · sem texto</strong><span>Comprar</span></div>
       </div>
-      <div class="card reel r2 art-alt" data-ilu="pele">
-        <span class="tag">Pele</span>
-        <p class="ttl">Protetor solar no inverno? Sim.</p>
+      <div class="card reel r2" data-take="joelho-protese-total">
+        <span class="tag">Joelho</span>
         <span class="bar"><i></i></span>
       </div>
-      <div class="card reel r1 art" data-ilu="punho-e-mao">
-        <span class="tag">Punho</span>
-        <p class="ttl">Formigamento na mão à noite tem nome</p>
+      <div class="card reel r1" data-take="punho-anatomia-da-mao">
+        <span class="tag">Punho e mão</span>
         <span class="bar"><i style="animation-delay:-2s"></i></span>
       </div>
     </div>
   </div>
 </section>
 
-<div class="marquee" aria-label="Exemplos de vídeos dos pacotes">
+<div class="marquee" aria-label="Exemplos de takes dos pacotes">
   <div class="track" id="track">
-    <div class="mini art" data-ilu="joelho"><span>Joelho</span><p>Dor no joelho ao descer escada</p></div>
-    <div class="mini art-alt" data-ilu="pele"><span>Pele</span><p>Mancha nova: quando procurar o médico</p></div>
-    <div class="mini art" data-ilu="punho-e-mao"><span>Punho</span><p>Formigamento na mão à noite</p></div>
-    <div class="mini art-alt" data-ilu="pressao-alta"><span>Pressão</span><p>Pressão alta não dói, e esse é o perigo</p></div>
-    <div class="mini art" data-ilu="gengiva"><span>Gengiva</span><p>Gengiva sangrando não é normal</p></div>
-    <div class="mini art-alt" data-ilu="coluna"><span>Coluna</span><p>Dor lombar ao acordar</p></div>
-    <div class="mini art" data-ilu="ombro"><span>Ombro</span><p>Dor ao levantar o braço</p></div>
-    <div class="mini art-alt" data-ilu="ansiedade"><span>Ansiedade</span><p>Ansiedade ou estresse? A diferença</p></div>
+    <div class="mini" data-take="joelho-meniscos"><span>Joelho</span><p>Meniscos</p></div>
+    <div class="mini" data-take="punho-mao-fechando"><span>Mão</span><p>Mão fechando devagar</p></div>
+    <div class="mini" data-take="joelho-artroscopia"><span>Joelho</span><p>Artroscopia</p></div>
+    <div class="mini" data-take="punho-dedo-em-gatilho"><span>Mão</span><p>Dedo em gatilho</p></div>
+    <div class="mini" data-take="joelho-prp"><span>Joelho</span><p>PRP</p></div>
+    <div class="mini" data-take="punho-placa"><span>Punho</span><p>Punho operado com placa</p></div>
+    <div class="mini" data-take="joelho-lca"><span>Joelho</span><p>Ligamento cruzado anterior</p></div>
+    <div class="mini" data-take="joelho-ultrassom"><span>Joelho</span><p>Infiltração guiada por ultrassom</p></div>
   </div>
 </div>
 
@@ -364,17 +374,23 @@ footer .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-cont
     <div class="sec-head">
       <span class="label">Pacotes</span>
       <h2 id="pk-t">Escolha o tema que você atende</h2>
-      <p class="lead">Cada pacote é vendido separado e traz 30 vídeos sobre um único assunto. Compre um ou vários.</p>
+      <p class="lead">Cada pacote traz takes 3D de 8 segundos sobre uma região do corpo: anatomia, lesões, infiltrações e cirurgias. Compre um ou os dois.</p>
     </div>
     <div class="cat-tools">
       <label class="search" for="q">
         <svg aria-hidden="true"><use href="#i-search"/></svg>
         <input id="q" type="search" placeholder="Buscar tema" autocomplete="off">
       </label>
-      <div class="filters" id="filters" role="group" aria-label="Filtrar por área">{{FILTROS}}</div>
+      <div class="filters" id="filters" role="group" aria-label="Filtrar por área"{{FILTROS_OCULTO}}>{{FILTROS}}</div>
     </div>
     <div class="packs" id="packs">
 {{CATALOGO}}
+      <article class="soon" aria-labelledby="soon-t">
+        <span class="label">Em breve</span>
+        <h3 id="soon-t">Novas regiões</h3>
+        <p>Os próximos pacotes entram pelos temas mais pedidos.</p>
+        <div class="chips">{{EM_BREVE}}</div>
+      </article>
       <p class="empty" id="empty" hidden>Nenhum pacote encontrado. Tente outro tema.</p>
     </div>
   </div>
@@ -384,8 +400,8 @@ footer .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-cont
   <div class="wrap">
     <div class="sec-head">
       <span class="label">Para quem é</span>
-      <h2 id="pq-t">Vídeos prontos para médicos, fisioterapeutas, dentistas e psicólogos</h2>
-      <p class="lead">Conteúdo educativo para quem precisa manter o Instagram profissional ativo e não tem tempo de gravar.</p>
+      <h2 id="pq-t">Para quem já explica bem e quer que o paciente veja</h2>
+      <p class="lead">Você grava a fala no celular. O take 3D mostra a estrutura, a lesão ou o procedimento enquanto você explica. Sem estúdio e sem pagar animação sob encomenda.</p>
     </div>
     <div class="who">
 {{PUBLICO}}
@@ -396,13 +412,13 @@ footer .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-cont
 <section class="band" aria-labelledby="in-t" style="padding-top:0">
   <div class="wrap">
     <div class="sec-head">
-      <h2 id="in-t">O que vem em cada pacote</h2>
+      <h2 id="in-t">O que vem em cada take</h2>
     </div>
     <div class="inside">
-      <div class="stat"><span class="stat-l">Vídeos por pacote</span><strong>30</strong><small>sobre o mesmo tema, sem repetir assunto</small></div>
+      <div class="stat"><span class="stat-l">Takes no catálogo</span><strong>{{TOTAL_TAKES}}</strong><small>anatomia, lesões, infiltrações e cirurgias</small></div>
       <div class="stat"><span class="stat-l">Formato</span><strong>9:16</strong><span class="split" aria-hidden="true"><i style="flex:3;background:var(--violet)"></i><i style="flex:5;background:var(--gold-lo)"></i><i style="flex:2;background:var(--teal)"></i></span><small>Reels · TikTok · Shorts</small></div>
-      <div class="stat"><span class="stat-l">Arquivos</span><strong>MP4</strong><small><span class="pill-ok">limpo</span>sem marca d'água, com legenda embutida</small></div>
-      <div class="stat"><span class="stat-l">Legendas prontas</span><strong>30</strong><small>um texto para cada vídeo, é só colar</small></div>
+      <div class="stat"><span class="stat-l">Arquivos</span><strong>MP4</strong><small><span class="pill-ok">limpo</span>720p, sem texto, sem áudio e sem marca d'água</small></div>
+      <div class="stat"><span class="stat-l">Duração</span><strong>8s</strong><small>por take, em câmera lenta, para cobrir a sua fala</small></div>
     </div>
   </div>
 </section>
@@ -413,9 +429,9 @@ footer .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-cont
       <h2 id="como-t">Como funciona</h2>
     </div>
     <div class="steps">
-      <div class="step"><span class="ico"><svg aria-hidden="true"><use href="#i-search"/></svg></span><div><h3>Escolha o tema</h3><p>Encontre o pacote da sua área e clique em comprar.</p></div><span class="num">1</span></div>
-      <div class="step"><span class="ico"><svg aria-hidden="true"><use href="#i-card"/></svg></span><div><h3>Pague uma vez</h3><p>Pix ou cartão. O acesso chega no seu e-mail.</p></div><span class="num">2</span></div>
-      <div class="step"><span class="ico"><svg aria-hidden="true"><use href="#i-down"/></svg></span><div><h3>Baixe e poste</h3><p>Publique com seu nome e registro na legenda.</p></div><span class="num">3</span></div>
+      <div class="step"><span class="ico"><svg aria-hidden="true"><use href="#i-search"/></svg></span><div><h3>Escolha o pacote</h3><p>Joelho ou punho e mão. Pague uma vez, por Pix ou cartão.</p></div><span class="num">1</span></div>
+      <div class="step"><span class="ico"><svg aria-hidden="true"><use href="#i-card"/></svg></span><div><h3>Grave a sua explicação</h3><p>Fale com o paciente como no consultório, direto no celular.</p></div><span class="num">2</span></div>
+      <div class="step"><span class="ico"><svg aria-hidden="true"><use href="#i-down"/></svg></span><div><h3>Coloque o take e poste</h3><p>Junte a sua voz ao take no CapCut ou no editor que você usa.</p></div><span class="num">3</span></div>
     </div>
   </div>
 </section>
@@ -440,23 +456,27 @@ footer .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-cont
     <div class="faq-list">
       <details>
         <summary>Posso comprar mais de um pacote?</summary>
-        <p>Pode. Cada pacote é uma compra separada. Se você atende joelho e coluna, compra os dois e recebe 60 vídeos.</p>
+        <p>Pode. Cada pacote é uma compra separada. Na tela de pagamento, o segundo pacote sai com desconto.</p>
       </details>
       <details>
-        <summary>Como recebo os vídeos?</summary>
-        <p>Depois da confirmação do pagamento, o link de acesso chega no seu e-mail. No Pix é na hora. No cartão costuma levar poucos minutos.</p>
+        <summary>Como recebo os takes?</summary>
+        <p>Depois da confirmação do pagamento, aparece o link da pasta com todos os takes do pacote em MP4. No Pix é na hora. No cartão costuma levar poucos minutos.</p>
       </details>
       <details>
-        <summary>Os vídeos mostram o rosto de alguém?</summary>
-        <p>Não. São vídeos educativos com animações, imagens e legendas, sem apresentador.</p>
+        <summary>Os takes têm narração ou texto escrito?</summary>
+        <p>Não. Cada take é uma animação 3D de 8 segundos, sem áudio, sem texto e sem marca d'água. Assim ele serve para a sua voz, o seu estilo e a sua legenda.</p>
+      </details>
+      <details>
+        <summary>Preciso saber editar vídeo?</summary>
+        <p>Basta o básico. No CapCut você grava a fala, arrasta o take para baixo dela e exporta. Dá para juntar vários takes em um vídeo de 30 a 60 segundos.</p>
       </details>
       <details>
         <summary>Posso postar no meu perfil profissional?</summary>
-        <p>Sim. Os vídeos são educativos e não fazem promessa de resultado. Ao publicar, coloque seu nome e seu registro (CRM, CRO, CREFITO) na legenda.</p>
+        <p>Sim. Os takes são educativos e não mostram pacientes reais nem prometem resultado. O que você fala sobre o tratamento é responsabilidade sua: coloque seu nome e seu registro (CRM ou CREFITO) na legenda.</p>
       </details>
       <details>
         <summary>Não achei o tema que eu atendo.</summary>
-        <p>Novos pacotes entram no catálogo com frequência, começando pelos temas mais pedidos.</p>
+        <p>Ombro, coluna, quadril e tornozelo estão na fila. Os próximos pacotes entram pelos temas mais pedidos.</p>
       </details>
       <details>
         <summary>E se eu não gostar?</summary>
@@ -468,7 +488,7 @@ footer .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-cont
 
 <section class="band final" aria-labelledby="fim-t" style="padding-top:0">
   <div class="wrap">
-    <h2 id="fim-t">Um mês de vídeos sobre o seu tema, sem precisar gravar.</h2>
+    <h2 id="fim-t">Sua explicação, com a anatomia aparecendo na tela.</h2>
     <a class="btn btn-gold" href="#pacotes">Escolher meu pacote <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
   </div>
 </section>
