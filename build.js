@@ -357,6 +357,7 @@ ${PACOTES.map((p) => `  <url><loc>${urlPacote(p)}</loc><lastmod>${hoje}</lastmod
 write("robots.txt", `User-agent: *
 Allow: /
 Disallow: /checkout.html
+Disallow: /obrigado.html
 Disallow: /src/
 Disallow: /ferramentas/
 
