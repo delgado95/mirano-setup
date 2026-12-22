@@ -1,24 +1,23 @@
 /*
  * PAGAMENTO (InfinitePay · Checkout Integrado)
- * Usado por checkout.html e obrigado.html. Depende de pacotes.js.
+ * Usado por checkout.html e obrigado.html. Depende de config.js e pacotes.js.
  *
- * Para ligar os pagamentos de verdade:
- *   1. No app ou site da InfinitePay, ative o "Checkout" (Configurações > Checkout externo).
- *   2. Coloque sua InfiniteTag abaixo, sem o "$".
- *   3. Preencha o campo "drive" de cada pacote em pacotes.js.
- *
- * Com infiniteTag vazio o site fica em modo demonstração: o fluxo funciona,
- * mas nenhum pagamento é criado.
+ * Três modos, escolhidos pelo que estiver preenchido em config.js:
+ *   demonstração  → nada preenchido. O fluxo roda na tela e nenhum pagamento é criado.
+ *   direto        → só pagamento.infiniteTag. O site fala direto com a InfinitePay e os
+ *                   links dos drives ficam em pacotes.js (públicos).
+ *   worker        → integracoes.worker. O Cloudflare Worker cria o pagamento, guarda o pedido,
+ *                   recebe o aviso da InfinitePay, manda o e-mail e só entrega os drives a quem pagou.
  */
-var PAGAMENTO_CONFIG = {
-  infiniteTag: "",
-  api: "https://api.checkout.infinitepay.io"
-};
-
 var Pagamento = (function () {
-  var cfg = PAGAMENTO_CONFIG;
+  var cfg = {
+    infiniteTag: (CONFIG.pagamento && CONFIG.pagamento.infiniteTag) || "",
+    worker: ((CONFIG.integracoes && CONFIG.integracoes.worker) || "").replace(/\/+$/, ""),
+    api: "https://api.checkout.infinitepay.io"
+  };
 
-  function demo() { return !cfg.infiniteTag; }
+  function demo() { return !cfg.infiniteTag && !cfg.worker; }
+  function modo() { return cfg.worker ? "worker" : cfg.infiniteTag ? "direto" : "demo"; }
   function centavos(v) { return Math.round(v * 100); }
   function pacote(id) { return PACOTES.filter(function (p) { return p.id === id; })[0] || null; }
 
@@ -55,8 +54,8 @@ var Pagamento = (function () {
     return { itens: itens, total: total };
   }
 
-  function post(caminho, corpo) {
-    return fetch(cfg.api + caminho, {
+  function post(caminho, corpo, base) {
+    return fetch((base || cfg.api) + caminho, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(corpo)
@@ -88,6 +87,22 @@ var Pagamento = (function () {
       return Promise.resolve(obrigado + "?demo=1&order_nsu=" + encodeURIComponent(nsu) + "&capture_method=" + (pedido.metodo === "card" ? "credit_card" : "pix"));
     }
 
+    // Worker: o preço é calculado lá, a partir do catálogo, e o pedido fica guardado com os dados do comprador.
+    if (cfg.worker) {
+      return post("/checkout", {
+        pacotes: [pedido.principal.id].concat(pedido.adicional ? [pedido.adicional.id] : []),
+        metodo: pedido.metodo,
+        cliente: { nome: pedido.nome, email: pedido.email, telefone: (pedido.telefone || "").replace(/\D/g, ""), cpf: pedido.cpf },
+        utm: typeof Rastreio !== "undefined" ? Rastreio.utm() : {},
+        redirect_url: obrigado
+      }, cfg.worker).then(function (j) {
+        if (j.url && /^https:\/\//.test(j.url)) return j.url;
+        var e = new Error(j.mensagem || "Não foi possível abrir o pagamento.");
+        e.codigo = j.erro || j._status;
+        throw e;
+      });
+    }
+
     var items = [{ description: "Pacote " + pedido.principal.nome + " · " + pedido.principal.takes.length + " takes 3D", price: centavos(pedido.principal.preco), quantity: 1 }];
     if (pedido.adicional) items.push({ description: "Pacote " + pedido.adicional.nome + " · " + pedido.adicional.takes.length + " takes 3D (oferta)", price: centavos(precoAdicional(pedido.adicional)), quantity: 1 });
 
@@ -115,8 +130,16 @@ var Pagamento = (function () {
     if (!pedido) return Promise.resolve({ status: "invalido" });
     var base = { pedido: pedido, forma: params.capture_method, comprovante: params.receipt_url };
 
-    if (params.demo) return Promise.resolve(Object.assign({ status: demo() ? "pago" : "invalido" }, base));
+    if (params.demo || demo()) return Promise.resolve(Object.assign({ status: params.demo && demo() ? "pago" : "invalido" }, base));
     if (!params.slug || !params.transaction_nsu) return Promise.resolve(Object.assign({ status: "pendente" }, base));
+
+    // Worker: ele confere na InfinitePay e devolve os links dos drives só se estiver pago.
+    if (cfg.worker) {
+      var q = new URLSearchParams({ order_nsu: params.order_nsu, slug: params.slug, transaction_nsu: params.transaction_nsu });
+      return fetch(cfg.worker + "/pedido?" + q).then(function (r) { return r.json(); }).then(function (j) {
+        return Object.assign({}, base, { status: j.status === "pago" ? "pago" : "pendente", forma: j.forma || params.capture_method, drives: j.drives || {}, email: j.email });
+      });
+    }
 
     return post("/payment_check", {
       handle: cfg.infiniteTag,
@@ -129,5 +152,5 @@ var Pagamento = (function () {
     });
   }
 
-  return { demo: demo, adicionalDe: adicionalDe, criaLink: criaLink, confere: confere, lePedido: lePedido };
+  return { demo: demo, modo: modo, adicionalDe: adicionalDe, criaLink: criaLink, confere: confere, lePedido: lePedido };
 })();
