@@ -49,7 +49,7 @@ var Pagamento = (function () {
     if (ids[1]) {
       var adicional = pacote(ids[1]);
       if (!adicional || adicional !== adicionalDe(principal)) return null;
-      itens.push({ pacote: adicional, preco: PRECO_ADICIONAL });
+      itens.push({ pacote: adicional, preco: precoAdicional(adicional) });
     }
     var total = itens.reduce(function (s, i) { return s + i.preco; }, 0);
     return { itens: itens, total: total };
@@ -88,8 +88,8 @@ var Pagamento = (function () {
       return Promise.resolve(obrigado + "?demo=1&order_nsu=" + encodeURIComponent(nsu) + "&capture_method=" + (pedido.metodo === "card" ? "credit_card" : "pix"));
     }
 
-    var items = [{ description: "Pacote " + pedido.principal.nome + " · 30 vídeos", price: centavos(pedido.principal.preco), quantity: 1 }];
-    if (pedido.adicional) items.push({ description: "Pacote " + pedido.adicional.nome + " · 30 vídeos (oferta)", price: centavos(PRECO_ADICIONAL), quantity: 1 });
+    var items = [{ description: "Pacote " + pedido.principal.nome + " · " + pedido.principal.takes.length + " takes 3D", price: centavos(pedido.principal.preco), quantity: 1 }];
+    if (pedido.adicional) items.push({ description: "Pacote " + pedido.adicional.nome + " · " + pedido.adicional.takes.length + " takes 3D (oferta)", price: centavos(precoAdicional(pedido.adicional)), quantity: 1 });
 
     var corpo = { handle: cfg.infiniteTag, items: items, order_nsu: nsu, redirect_url: obrigado };
     var tel = (pedido.telefone || "").replace(/\D/g, "");

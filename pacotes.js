@@ -2,35 +2,56 @@
  * CATÁLOGO DA MIRANO SETUP
  * Usado pela página de vendas (index.html) e pela tela de pagamento (checkout.html).
  *
- * id    → identificador na URL (checkout.html#joelho). Só letras minúsculas, números e hífen.
- * area  → uma das chaves de AREAS
- * preco → valor em reais
- * link  → link de pagamento externo (Kiwify, Hotmart etc.). Deixe "" para usar o checkout.html (InfinitePay).
- * drive → link da pasta com os vídeos. Aparece para o comprador depois que o pagamento é confirmado.
+ * id       → identificador na URL (checkout.html#joelho). Só letras minúsculas, números e hífen.
+ * area     → uma das chaves de AREAS
+ * preco    → valor em reais
+ * link     → link de pagamento externo (Kiwify, Hotmart etc.). Deixe "" para usar o checkout.html (InfinitePay).
+ * drive    → link da pasta com os takes. Aparece para o comprador depois que o pagamento é confirmado.
+ * capa     → take que roda no card e no topo da página do pacote (arquivo em assets/takes, sem extensão)
+ * amostras → takes que aparecem como amostra na página do pacote (assets/takes)
+ * takes    → nome de cada take do pacote. A quantidade do pacote é contada daqui.
  */
 /*
  * publico → quem atende essa área. Aparece na seção "Para quem é", nas páginas dos pacotes
  *           e nas descrições que o Google mostra. Escreva como as pessoas buscam.
  */
 var AREAS = {
-  orto:   { nome: "Ortopedia",    publico: "ortopedistas, fisioterapeutas e educadores físicos" },
-  derm:   { nome: "Dermatologia", publico: "dermatologistas e profissionais de estética" },
-  cardio: { nome: "Cardiologia",  publico: "cardiologistas e clínicos gerais" },
-  odonto: { nome: "Odontologia",  publico: "dentistas e periodontistas" },
-  mente:  { nome: "Saúde mental", publico: "psicólogos e psiquiatras" }
+  orto: { nome: "Ortopedia", publico: "ortopedistas, cirurgiões de mão e fisioterapeutas" }
 };
 
 var PACOTES = [
-  { id: "joelho",       nome: "Joelho",       area: "orto",   preco: 29.90, link: "", drive: "", exemplos: ["Dor ao descer escada", "Menisco: o que é e como lesiona", "Joelho estalando: quando preocupar"] },
-  { id: "coluna",       nome: "Coluna",       area: "orto",   preco: 29.90, link: "", drive: "", exemplos: ["Dor lombar ao acordar", "Hérnia de disco em 40 segundos", "Postura no home office"] },
-  { id: "ombro",        nome: "Ombro",        area: "orto",   preco: 29.90, link: "", drive: "", exemplos: ["Dor ao levantar o braço", "Bursite: o que causa", "Ombro congelado existe"] },
-  { id: "punho-e-mao",  nome: "Punho e mão",  area: "orto",   preco: 29.90, link: "", drive: "", exemplos: ["Formigamento na mão à noite", "Tendinite de quem usa celular", "Cisto no punho tem tratamento?"] },
-  { id: "pele",         nome: "Pele",         area: "derm",   preco: 29.90, link: "", drive: "", exemplos: ["Mancha nova: quando procurar o médico", "Protetor solar no inverno", "Acne adulta tem causa"] },
-  { id: "cabelo",       nome: "Cabelo",       area: "derm",   preco: 29.90, link: "", drive: "", exemplos: ["Queda de cabelo normal ou não", "Caspa ou dermatite?", "Vitamina para cabelo funciona?"] },
-  { id: "pressao-alta", nome: "Pressão alta", area: "cardio", preco: 29.90, link: "", drive: "", exemplos: ["Pressão alta não dói", "Como medir a pressão em casa", "Sal escondido nos alimentos"] },
-  { id: "gengiva",      nome: "Gengiva",      area: "odonto", preco: 29.90, link: "", drive: "", exemplos: ["Gengiva sangrando não é normal", "Fio dental todo dia, por quê", "Mau hálito e gengiva"] },
-  { id: "ansiedade",    nome: "Ansiedade",    area: "mente",  preco: 29.90, link: "", drive: "", exemplos: ["Ansiedade ou estresse?", "Crise de ansiedade: o que fazer", "Respiração que acalma em 1 minuto"] }
+  {
+    id: "joelho", nome: "Joelho", area: "orto", preco: 97.00, link: "", drive: "",
+    capa: "joelho-acido-hialuronico",
+    amostras: ["joelho-meniscos", "joelho-artroscopia", "joelho-prp"],
+    takes: [
+      "Anel que revela o joelho", "Agulha de infiltração", "Líquido na cartilagem", "Joelho dobrando",
+      "Tendão patelar sob carga", "Tendão patelar inflamando", "Tendão patelar recuperando",
+      "Ligamento cruzado anterior", "Ligamento cruzado posterior", "Ligamento colateral medial", "Ligamento colateral lateral",
+      "Meniscos", "Cirurgia do ligamento cruzado", "Infiltração guiada por ultrassom", "Ácido hialurônico",
+      "Corticoide", "PRP", "Joelho com artrose", "Artroscopia", "Sutura de menisco", "Meniscectomia parcial",
+      "Prótese total", "Prótese parcial", "Pessoa com dor no joelho"
+    ]
+  },
+  {
+    id: "punho-e-mao", nome: "Punho e mão", area: "orto", preco: 57.00, link: "", drive: "",
+    capa: "punho-anatomia-da-mao",
+    amostras: ["punho-mao-fechando", "punho-dedo-em-gatilho", "punho-placa"],
+    takes: [
+      "Anatomia da mão", "Ossos do punho", "Ligamentos da mão", "Tendões e dedos", "Nervos e artérias",
+      "Mão fechando devagar", "Mão fechando realista", "Tendinite no punho", "Dedo em gatilho",
+      "Punho operado com placa", "Pessoa com dor no punho"
+    ]
+  }
 ];
 
-/* Oferta extra no checkout: outro pacote da mesma área com desconto. */
-var PRECO_ADICIONAL = 19.90;
+/* Temas que ainda vão entrar. Aparecem como "em breve" na página. */
+var EM_BREVE = ["Ombro", "Coluna", "Quadril", "Tornozelo e pé"];
+
+/*
+ * Oferta extra no checkout: o outro pacote da mesma área com desconto.
+ * oferta → preço do pacote quando ele entra como oferta junto com outro.
+ */
+PACOTES[0].oferta = 67.00; // Joelho como oferta
+PACOTES[1].oferta = 37.00; // Punho e mão como oferta
+function precoAdicional(p) { return p.oferta || p.preco; }

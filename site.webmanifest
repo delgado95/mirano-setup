@@ -1,7 +1,7 @@
 {
   "name": "Mirano Setup",
   "short_name": "Mirano",
-  "description": "Pacotes com 30 vídeos educativos prontos para o Instagram de médicos, fisioterapeutas, dentistas e psicólogos. Compre só o tema que você atende: joelho, coluna, pele, ansiedade e mais.",
+  "description": "Takes 3D de anatomia e procedimentos para você explicar ao paciente com a sua voz. Pacotes de joelho e de punho e mão, em 9:16, sem texto e sem áudio, para Reels, TikTok e Shorts.",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#0F3942",

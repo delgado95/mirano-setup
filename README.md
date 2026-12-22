@@ -1,6 +1,6 @@
 # Mirano Setup
 
-Site de vendas dos pacotes de vídeos para profissionais de saúde. Cada pacote tem 30 vídeos sobre um tema.
+Site de vendas dos pacotes de takes 3D para profissionais de saúde. Cada take é uma animação de 8 segundos em 9:16, sem texto e sem áudio, para o profissional narrar com a própria voz. Hoje são dois pacotes: Joelho (24 takes) e Punho e mão (11 takes).
 
 Site publicado: https://delgado95.github.io/mirano-setup/
 
@@ -10,7 +10,8 @@ Site publicado: https://delgado95.github.io/mirano-setup/
 
 | Quero mudar | Arquivo |
 |---|---|
-| Pacotes, preços, exemplos de vídeo, áreas | `pacotes.js` |
+| Pacotes, preços, lista de takes, áreas, temas "em breve" | `pacotes.js` |
+| Takes de amostra que rodam no site | `assets/takes/` (MP4 pequeno + JPG com o mesmo nome) |
 | Textos e layout da página inicial | `src/index.html` |
 | Desenho de um tema | `ilustracoes.js` |
 | Tela de pagamento | `checkout.html` |
@@ -38,6 +39,17 @@ Se mudar a logo ou a imagem de compartilhamento, refaça os PNGs (precisa do Edg
 bash ferramentas/gerar-imagens.sh
 ```
 
+## Amostras dos takes
+
+As amostras do site ficam em `assets/takes/`, em baixa resolução, para a página carregar rápido e o arquivo original não vazar. Para trocar ou incluir uma:
+
+```bash
+ffmpeg -i "Take original.mp4" -an -vf "scale=270:-2,fps=24" -c:v libx264 -crf 31 -pix_fmt yuv420p -movflags +faststart assets/takes/nome.mp4
+ffmpeg -ss 4 -i "Take original.mp4" -vf "scale=270:-2" -frames:v 1 assets/takes/nome.jpg
+```
+
+Depois use `nome` em `capa` ou `amostras` no `pacotes.js`, ou em `data-take="nome"` no `src/index.html`.
+
 ## Pagamentos (InfinitePay)
 
 A tela de pagamento (`checkout.html`) valida nome, e-mail, CPF e WhatsApp, e o comprador escolhe Pix ou cartão. Ao clicar em pagar, ele vai para a página da InfinitePay. Lá aparecem o QR Code do Pix ou os campos do cartão. A InfinitePay não aceita cartão digitado em site de terceiros, então os dados do cartão nunca passam pelo nosso site.
@@ -48,7 +60,7 @@ A tela de pagamento (`checkout.html`) valida nome, e-mail, CPF e WhatsApp, e o c
 2. **Ativar o checkout.** No app ou em app.infinitepay.io, vá em Configurações > Checkout e ative o checkout externo. Sem isso, a API responde `external_checkout_not_enabled`.
 3. **InfiniteTag.** Em `pagamento.js`, preencha `infiniteTag` com a sua tag, sem o `$`.
 4. **Pastas dos vídeos.** Para cada pacote, crie uma pasta no Google Drive com "qualquer pessoa com o link pode ver". Cole o link no campo `drive` do pacote em `pacotes.js`.
-5. **Preços.** Confira `preco` em `pacotes.js` e `PRECO_ADICIONAL` (a oferta do checkout).
+5. **Preços.** Confira `preco` e `oferta` (o preço quando o pacote entra como oferta no checkout) em `pacotes.js`.
 6. **Gerar e publicar.** Rode `node build.js`, faça o commit e leve para a `main`. O GitHub Pages publica sozinho.
 7. **Teste real.** A InfinitePay não tem ambiente de testes. Mude por um momento um preço para R$ 1,00, compre com Pix, confira se a página de obrigado mostra o pacote, depois volte o preço e estorne pelo app.
 

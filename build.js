@@ -39,11 +39,16 @@ const hoje = new Date().toISOString().slice(0, 10);
 const jsonld = (obj) => '<script type="application/ld+json">' + JSON.stringify(obj).replace(/</g, "\\u003c") + "</script>";
 const PLAY = '<svg aria-hidden="true"><use href="#i-play"/></svg>';
 const urlPacote = (p) => `${SITE_URL}/pacotes/${p.id}.html`;
-const descPacote = (p) => `30 vídeos educativos sobre ${minusc(p.nome)} para ${AREAS[p.area].publico}. Formato Reels, sem marca d'água e com legendas prontas. Pagamento único de ${brl(p.preco)}.`;
+// Take em loop, sem som. base = "" na página inicial, "../" dentro de /pacotes
+const vid = (nome, base, cls) => `<video class="${cls || "vid"}" src="${base}assets/takes/${nome}.mp4" poster="${base}assets/takes/${nome}.jpg" autoplay muted loop playsinline preload="metadata" aria-hidden="true"></video>`;
+const nTakes = (p) => p.takes.length;
+const descPacote = (p) => `${nTakes(p)} animações 3D de ${minusc(p.nome)} para ${AREAS[p.area].publico}. Takes de 8 segundos em 9:16, sem texto e sem áudio, para você explicar com a sua voz. Pagamento único de ${brl(p.preco)}.`;
 
 // Confere o catálogo antes de gerar
 const ids = new Set();
 for (const p of PACOTES) {
+  if (!Array.isArray(p.takes) || !p.takes.length) throw new Error(`o pacote "${p.id}" precisa da lista de takes`);
+  for (const v of [p.capa].concat(p.amostras || [])) if (!fs.existsSync(path.join(ROOT, "assets/takes", v + ".mp4"))) throw new Error(`take de amostra não encontrado: assets/takes/${v}.mp4`);
   if (!/^[a-z0-9-]+$/.test(p.id)) throw new Error(`id inválido em pacotes.js: "${p.id}". Use só letras minúsculas, números e hífen.`);
   if (ids.has(p.id)) throw new Error(`id repetido em pacotes.js: "${p.id}"`);
   if (!AREAS[p.area]) throw new Error(`área desconhecida "${p.area}" no pacote "${p.id}"`);
@@ -57,10 +62,10 @@ function card(p, base) {
   const buy = p.link
     ? `<a class="btn btn-gold" href="${esc(p.link)}" target="_blank" rel="noopener" aria-label="Comprar pacote ${esc(p.nome)}">Comprar</a>`
     : `<a class="btn btn-gold" href="${base}checkout.html#${p.id}" rel="nofollow" aria-label="Comprar pacote ${esc(p.nome)}">Comprar</a>`;
-  return `      <article class="pack" data-area="${p.area}" data-busca="${esc(norm([p.nome, a.nome, a.publico].concat(p.exemplos).join(" ")))}">
-        <div class="pack-cover ${i % 2 ? "art-alt" : "art"}">${ilustra(p.id, "ilu")}<span class="area">${esc(a.nome)}</span><span class="count">30 vídeos</span><h3><a href="${base}pacotes/${p.id}.html">${esc(p.nome)}</a></h3></div>
+  return `      <article class="pack" data-area="${p.area}" data-busca="${esc(norm([p.nome, a.nome, a.publico].concat(p.takes).join(" ")))}">
+        <div class="pack-cover ${i % 2 ? "art-alt" : "art"}">${vid(p.capa, base, "vid-bg")}<i class="shade" aria-hidden="true"></i><span class="area">${esc(a.nome)}</span><span class="count">${nTakes(p)} takes 3D</span><h3><a href="${base}pacotes/${p.id}.html">${esc(p.nome)}</a></h3></div>
         <div class="pack-body">
-          <ul class="samples">${p.exemplos.map((e) => `<li>${PLAY}${esc(e)}</li>`).join("")}<li>${PLAY}e mais 27 vídeos</li></ul>
+          <ul class="samples">${p.takes.slice(0, 3).map((e) => `<li>${PLAY}${esc(e)}</li>`).join("")}<li>${PLAY}e mais ${nTakes(p) - 3} takes</li></ul>
           <div class="pack-foot"><div class="pack-price"><small>pagamento único</small><strong>${brl(p.preco)}</strong></div>${buy}</div>
         </div>
       </article>`;
@@ -79,7 +84,7 @@ function seoTags({ title, description, url, type }) {
     `<meta property="og:image" content="${OG_IMAGE}">`,
     `<meta property="og:image:width" content="1200">`,
     `<meta property="og:image:height" content="630">`,
-    `<meta property="og:image:alt" content="${MARCA}: pacotes de vídeos para profissionais de saúde">`,
+    `<meta property="og:image:alt" content="${MARCA}: animações 3D de anatomia para profissionais de saúde">`,
     `<meta name="twitter:card" content="summary_large_image">`,
     `<meta name="twitter:title" content="${esc(title)}">`,
     `<meta name="twitter:description" content="${esc(description)}">`,
@@ -98,7 +103,7 @@ const organizacao = {
 const produto = (p) => ({
   "@type": "Product",
   "@id": urlPacote(p) + "#produto",
-  name: `Pacote ${p.nome}: 30 vídeos`,
+  name: `Pacote ${p.nome}: ${nTakes(p)} takes 3D`,
   description: descPacote(p),
   image: OG_IMAGE,
   category: AREAS[p.area].nome,
@@ -136,7 +141,7 @@ const publico = areasUsadas.map((k) => {
   const quem = a.publico.charAt(0).toUpperCase() + a.publico.slice(1);
   return `      <div class="who-item">
         <h3>${esc(quem)}</h3>
-        <p>Vídeos de ${esc(a.nome.toLowerCase())} para explicar ao paciente o que ele mais pergunta.</p>
+        <p>Animações de ${esc(a.nome.toLowerCase())} para mostrar ao paciente o que você explica no consultório, com a sua voz.</p>
         <nav aria-label="Pacotes de ${esc(a.nome)}">${lista.map((p) => `<a href="pacotes/${p.id}.html">${esc(p.nome)}</a>`).join("")}</nav>
       </div>`;
 }).join("\n");
@@ -148,7 +153,7 @@ const indexLd = jsonld({
     { "@type": "WebSite", "@id": SITE_URL + "/#site", url: SITE_URL + "/", name: MARCA, inLanguage: "pt-BR", publisher: { "@id": organizacao["@id"] } },
     {
       "@type": "ItemList",
-      name: "Pacotes de vídeos",
+      name: "Pacotes de takes 3D",
       itemListElement: PACOTES.map((p, i) => ({ "@type": "ListItem", position: i + 1, url: urlPacote(p), name: `Pacote ${p.nome}` }))
     },
     { "@type": "FAQPage", mainEntity: faq }
@@ -158,6 +163,11 @@ const indexLd = jsonld({
 let index = src
   .replace("{{SEO}}", seoTags({ title, description, url: SITE_URL + "/" }) + "\n" + indexLd)
   .replace("{{PRECO_MIN}}", brl(Math.min(...PACOTES.map((p) => p.preco))))
+  .replace(/\{\{TOTAL_TAKES\}\}/g, String(PACOTES.reduce((s, p) => s + nTakes(p), 0)))
+  .replace("{{EM_BREVE}}", (ctx.EM_BREVE || []).map((t) => `<span>${esc(t)}</span>`).join(""))
+  // Takes marcados com data-take="nome" viram vídeo em loop
+  .replace(/(<[^>]*?)\sdata-take="([^"]+)"([^>]*>)/g, (m, a, nome, b) => a + b + vid(nome, "", "vid-bg") + '<i class="shade" aria-hidden="true"></i>')
+  .replace("{{FILTROS_OCULTO}}", areasUsadas.length > 1 ? "" : " hidden")
   .replace("{{FILTROS}}", filtros)
   .replace("{{CATALOGO}}", PACOTES.map((p) => card(p, "")).join("\n"))
   .replace("{{PUBLICO}}", publico)
@@ -183,14 +193,20 @@ const estiloPacote = `<style>
 .pk-copy { display: grid; gap: 22px; min-width: 0; }
 .pk-cover { position: relative; border-radius: 20px; border: 1px solid var(--line-2); min-height: 380px; overflow: hidden; display: grid; place-items: center; }
 .pk-cover .ilu { width: min(240px, 70%); height: auto; aspect-ratio: 1; color: var(--gold-hi); }
-.pk-cover .count { position: absolute; left: 20px; top: 18px; font-size: .8rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--gold-hi); }
-.pk-cover .dur { position: absolute; right: 20px; bottom: 18px; font-size: .9rem; color: #D5DCDF; }
+.pk-cover .count { z-index: 1; position: absolute; left: 20px; top: 18px; font-size: .8rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--gold-hi); }
+.pk-cover .dur { z-index: 1; position: absolute; right: 20px; bottom: 18px; font-size: .9rem; color: #D5DCDF; }
 .ex-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
 .ex-list li { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 20px; display: grid; gap: 8px; }
 .ex-list li span { color: var(--gold); font-weight: 700; font-size: .85rem; font-variant-numeric: tabular-nums; }
 .ex-list li strong { font-size: 1.05rem; line-height: 1.3; }
 .ex-more { margin-top: 14px; color: var(--muted); }
-@media (max-width: 900px) { .pk-hero .wrap { grid-template-columns: 1fr; } .pk-cover { min-height: 300px; } .ex-list { grid-template-columns: 1fr; } }
+.inside > div { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 20px; display: grid; gap: 6px; align-content: start; }
+.inside > div strong { font-size: 2rem; line-height: 1; letter-spacing: -0.02em; }
+.inside > div span { color: var(--muted); font-size: .93rem; }
+.am-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; max-width: 760px; }
+.am { position: relative; aspect-ratio: 9 / 16; border-radius: 14px; overflow: hidden; border: 1px solid var(--line-2); background: var(--panel); }
+.pk-cover { aspect-ratio: 9 / 16; max-width: 340px; min-height: 0 !important; justify-self: center; width: 100%; }
+@media (max-width: 900px) { .pk-hero .wrap { grid-template-columns: 1fr; } .am-list { gap: 8px; } .ex-list { grid-template-columns: 1fr; } }
 </style>`;
 
 const cabecalho = (base) => `<header class="band">
@@ -217,7 +233,7 @@ const rodape = (base) => `<footer class="band">
 
 for (const p of PACOTES) {
   const a = AREAS[p.area];
-  const t = `Pacote ${p.nome}: 30 vídeos prontos para postar | ${MARCA}`;
+  const t = `Pacote ${p.nome}: ${nTakes(p)} animações 3D para explicar com a sua voz | ${MARCA}`;
   const d = descPacote(p);
   const url = urlPacote(p);
   const mesmos = PACOTES.filter((x) => x.area === p.area && x.id !== p.id);
@@ -280,21 +296,21 @@ ${cabecalho("../")}
           <li aria-current="page">${esc(p.nome)}</li>
         </ol>
       </nav>
-      <span class="label">${esc(a.nome)} · 30 vídeos</span>
-      <h1>Pacote ${esc(p.nome)}: <span class="gold">30 vídeos prontos para postar</span></h1>
-      <p class="lead">Vídeos educativos sobre ${esc(minusc(p.nome))} para ${esc(a.publico)}. Você paga uma vez, recebe o acesso no e-mail e publica no seu Instagram profissional.</p>
+      <span class="label">${esc(a.nome)} · ${nTakes(p)} takes 3D</span>
+      <h1>Pacote ${esc(p.nome)}: <span class="gold">${nTakes(p)} animações 3D para explicar com a sua voz</span></h1>
+      <p class="lead">Takes de anatomia e procedimentos de ${esc(minusc(p.nome))} para ${esc(a.publico)}. Você grava a explicação, coloca o take por baixo e o paciente vê o que você está falando.</p>
       <div class="buy-row">${buy}</div>
       <div class="facts">
         <span><svg aria-hidden="true"><use href="#i-check"/></svg>Vertical 9:16</span>
+        <span><svg aria-hidden="true"><use href="#i-check"/></svg>Sem texto e sem áudio</span>
         <span><svg aria-hidden="true"><use href="#i-check"/></svg>Sem marca d'água</span>
-        <span><svg aria-hidden="true"><use href="#i-check"/></svg>Legendas prontas</span>
         <span><svg aria-hidden="true"><use href="#i-check"/></svg>Garantia de 7 dias</span>
       </div>
     </div>
     <div class="pk-cover ${PACOTES.indexOf(p) % 2 ? "art-alt" : "art"}" aria-hidden="true">
-      <span class="count">30 vídeos</span>
-      ${ilustra(p.id, "ilu")}
-      <span class="dur">20 a 60 segundos cada</span>
+      ${vid(p.capa, "../", "vid-bg")}<i class="shade" aria-hidden="true"></i>
+      <span class="count">${nTakes(p)} takes 3D</span>
+      <span class="dur">8 segundos cada</span>
     </div>
   </div>
 </section>
@@ -302,12 +318,16 @@ ${cabecalho("../")}
 <section class="band" aria-labelledby="ex-t" style="padding-top:0">
   <div class="wrap">
     <div class="sec-head">
-      <h2 id="ex-t">Alguns dos vídeos do pacote ${esc(p.nome)}</h2>
+      <h2 id="ex-t">Veja alguns takes do pacote ${esc(p.nome)}</h2>
     </div>
+    <div class="am-list">
+${(p.amostras || []).map((v) => `      <div class="am">${vid(v, "../", "vid-bg")}</div>`).join("\n")}
+    </div>
+    <div class="sec-head" style="margin-top:48px"><h2>Todos os ${nTakes(p)} takes</h2></div>
     <ul class="ex-list">
-${p.exemplos.map((e, i) => `      <li><span>Vídeo ${String(i + 1).padStart(2, "0")}</span><strong>${esc(e)}</strong></li>`).join("\n")}
+${p.takes.map((e, i) => `      <li><span>Take ${String(i + 1).padStart(2, "0")}</span><strong>${esc(e)}</strong></li>`).join("\n")}
     </ul>
-    <p class="ex-more">E mais 27 vídeos sobre ${esc(minusc(p.nome))}, sem repetir assunto.</p>
+    <p class="ex-more">Amostras em baixa resolução. No pacote, os arquivos vêm em 720p.</p>
   </div>
 </section>
 
@@ -315,10 +335,10 @@ ${p.exemplos.map((e, i) => `      <li><span>Vídeo ${String(i + 1).padStart(2, "
   <div class="wrap">
     <div class="sec-head"><h2 id="in-t">O que vem no pacote</h2></div>
     <div class="inside">
-      <div><strong>30</strong><span>vídeos sobre ${esc(minusc(p.nome))}</span></div>
+      <div><strong>${nTakes(p)}</strong><span>takes 3D de ${esc(minusc(p.nome))}, um assunto em cada</span></div>
       <div><strong>9:16</strong><span>formato vertical para Reels, TikTok e Shorts</span></div>
-      <div><strong>MP4</strong><span>sem marca d'água e com legenda embutida</span></div>
-      <div><strong>30</strong><span>textos de legenda prontos, um para cada vídeo</span></div>
+      <div><strong>8s</strong><span>por take, em MP4 720p, para juntar no CapCut ou no editor que você usa</span></div>
+      <div><strong>0</strong><span>texto, áudio ou marca d'água: o vídeo fica com a sua cara</span></div>
     </div>
   </div>
 </section>

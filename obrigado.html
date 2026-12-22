@@ -156,7 +156,7 @@ main.band { padding-block: 40px 80px; }
     <div class="state" id="s-ok" hidden>
       <span class="badge ok"><svg aria-hidden="true"><use href="#i-check"/></svg></span>
       <h1>Pagamento <span class="it">aprovado</span></h1>
-      <p>Seus vídeos já estão liberados. Salve esta página ou o link da pasta.</p>
+      <p>Seus takes já estão liberados. Salve esta página ou o link da pasta.</p>
       <div class="box"><p class="box-title">Seus pacotes</p><div class="packs" id="packs"></div></div>
       <div class="box"><p class="box-title">Resumo</p><div class="lines" id="lines"></div></div>
       <div class="row">
@@ -208,9 +208,9 @@ main.band { padding-block: 40px 80px; }
     $("packs").innerHTML = r.pedido.itens.map(function (i) {
       var p = i.pacote, drive = safeUrl(p.drive);
       var acao = drive
-        ? '<a class="btn" href="' + esc(drive) + '" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-play"/></svg>Abrir vídeos</a>'
+        ? '<a class="btn" href="' + esc(drive) + '" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-play"/></svg>Abrir takes</a>'
         : '<span class="soon">Enviamos o link por e-mail em até 24 h.</span>';
-      return '<div class="pk"><div><strong>Pacote ' + esc(p.nome) + '</strong><small>30 vídeos · ' + esc(AREAS[p.area].nome) + '</small></div>' + acao + '</div>';
+      return '<div class="pk"><div><strong>Pacote ' + esc(p.nome) + '</strong><small>' + p.takes.length + ' takes 3D · ' + esc(AREAS[p.area].nome) + '</small></div>' + acao + '</div>';
     }).join("");
     var forma = { pix: "Pix", credit_card: "Cartão de crédito" }[r.forma] || "InfinitePay";
     $("lines").innerHTML = r.pedido.itens.map(function (i) {
