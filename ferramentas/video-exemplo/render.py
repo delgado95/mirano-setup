@@ -35,6 +35,9 @@ for i, (tipo, take, texto) in enumerate(roteiro):
     segs.append(dict(tipo=tipo, take=take, texto=texto, t0=t, t1=t + dur, fala=len(a) / sr))
     partes.append(a); partes.append(np.zeros(int(GAP * sr), np.float32))
     t += dur
+FIM = 3.5   # cartão final explicando o exemplo
+segs.append(dict(tipo="f", take="", texto="", t0=t, t1=t + FIM, fala=0))
+partes.append(np.zeros(int(FIM * sr), np.float32)); t += FIM
 audio = np.concatenate(partes)
 TOTAL = t
 NF = int(math.ceil(TOTAL * FPS))
@@ -182,6 +185,45 @@ def tag_take(d):
     d.rounded_rectangle([20, 62, 20 + wdt + 28, 62 + 34], 17, fill=(12, 47, 55, 215), outline=GOLD, width=2)
     d.text((34, 68), txt, font=F_TAG, fill=GOLD)
 
+F_AVI = ImageFont.truetype(FONT_B, 15); F_AVI2 = ImageFont.truetype(FONT_B, 19)
+F_FIM1 = ImageFont.truetype(FONT_B, 34); F_FIM2 = ImageFont.truetype(FONT_R, 23); F_FIM3 = ImageFont.truetype(FONT_B, 18)
+
+def pilula(d, txt, x, y, font, cor, fundo, borda=None):
+    wdt = d.textlength(txt, font=font)
+    d.rounded_rectangle([x, y, x + wdt + 24, y + 30], 15, fill=fundo, outline=borda, width=2 if borda else 0)
+    d.text((x + 12, y + 4), txt, font=font, fill=cor)
+    return wdt + 24
+
+def aviso_personagem(d):
+    """deixa claro, o tempo todo, que o boneco só ocupa o lugar do vídeo do profissional"""
+    pilula(d, "PERSONAGEM ILUSTRATIVO", 20, 62, F_AVI, FG, (8, 22, 26, 190))
+    txt = "No seu vídeo, aqui é você falando"
+    wdt = d.textlength(txt, font=F_AVI2)
+    d.rounded_rectangle([(W - wdt) / 2 - 16, H - 96, (W + wdt) / 2 + 16, H - 58], 17, fill=(8, 22, 26, 200), outline=GOLD, width=2)
+    d.text(((W - wdt) / 2, H - 88), txt, font=F_AVI2, fill=GOLD)
+
+def rotulo_pip(d):
+    x, D = W - 176 - 22, 176
+    txt = "SEU VÍDEO"; wdt = d.textlength(txt, font=F_AVI)
+    pilula(d, txt, x + (D - wdt - 24) / 2, H - 48 - D - 22, F_AVI, (16, 48, 58), GOLD)
+
+def cartao_final(tl):
+    im = CEN.copy().resize((W, H), Image.LANCZOS)
+    im = Image.blend(im, Image.new("RGB", (W, H), (8, 26, 31)), 0.55).convert("RGBA")
+    d = ImageDraw.Draw(im, "RGBA")
+    a = min(1.0, tl / 0.4)   # aparece rápido
+    c = lambda rgb: (*rgb, int(255 * a))
+    linhas = [("O personagem é ilustrativo.", F_FIM1, FG), ("", None, None),
+              ("Grave o seu vídeo falando", F_FIM2, FG), ("e coloque os takes 3D", F_FIM2, FG), ("por cima, como sobreposição.", F_FIM2, FG)]
+    y = 330
+    for txt, f, cor in linhas:
+        if not txt: y += 22; continue
+        wdt = d.textlength(txt, font=f); d.text(((W - wdt) / 2, y), txt, font=f, fill=c(cor)); y += 50 if f is F_FIM1 else 36
+    d.line([(W / 2 - 40, y + 30), (W / 2 + 40, y + 30)], fill=c(GOLD), width=2)
+    txt = "TAKES 3D  ·  MIRANO SETUP"; wdt = d.textlength(txt, font=F_FIM3)
+    d.text(((W - wdt) / 2, y + 52), txt, font=F_FIM3, fill=c(GOLD))
+    return im
+
 def handle(d):
     d.ellipse([20, 20, 52, 52], fill=SCRUB, outline=FG, width=2)
     d.text((62, 23), "@seu.perfil", font=F_HAN, fill=FG, stroke_width=2, stroke_fill=(8, 22, 26))
@@ -213,6 +255,11 @@ for f in quadros:
     t = f / FPS
     s = next((s for s in segs if s["t0"] <= t < s["t1"]), segs[-1])
     tl = t - s["t0"]; ab = float(boca[min(f, len(boca) - 1)])
+    if s["tipo"] == "f":
+        im = cartao_final(tl); rgb = im.convert("RGB")
+        if PREVIEW: rgb.save(OUT.replace(".mp4", f"-{np_}.png")); np_ += 1
+        else: enc.stdin.write(rgb.tobytes())
+        continue
     if s["tipo"] == "p":
         idx = [x for x in segs if x["tipo"] == "p"].index(s)
         z = 1.0 + 0.10 * idx + 0.02 * tl / max(0.1, s["t1"] - s["t0"])   # leve aproximação, cada fala mais perto
@@ -222,7 +269,8 @@ for f in quadros:
         pip(im, t, ab)
     d = ImageDraw.Draw(im, "RGBA")
     handle(d)
-    if s["tipo"] == "t": tag_take(d)
+    if s["tipo"] == "t": tag_take(d); rotulo_pip(d)
+    else: aviso_personagem(d)
     legenda(d, s, tl)
     rgb = im.convert("RGB")
     if PREVIEW: rgb.save(OUT.replace(".mp4", f"-{np_}.png")); np_ += 1
