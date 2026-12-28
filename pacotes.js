@@ -10,6 +10,7 @@
  * capa     → take que roda no card e no topo da página do pacote (arquivo em assets/takes, sem extensão)
  * amostras → takes que aparecem como amostra na página do pacote (assets/takes)
  * takes    → nome de cada take do pacote. A quantidade do pacote é contada daqui.
+ * exemplo  → vídeo de um profissional usando os takes (assets/exemplos, sem extensão). Deixe "" se não tiver.
  */
 /*
  * publico → quem atende essa área. Aparece na seção "Para quem é", nas páginas dos pacotes
@@ -22,7 +23,7 @@ var AREAS = {
 var PACOTES = [
   {
     id: "joelho", nome: "Joelho", area: "orto", preco: 97.00, link: "", drive: "",
-    capa: "joelho-acido-hialuronico",
+    capa: "joelho-acido-hialuronico", exemplo: "joelho",
     amostras: ["joelho-meniscos", "joelho-artroscopia", "joelho-prp"],
     takes: [
       "Anel que revela o joelho", "Agulha de infiltração", "Líquido na cartilagem", "Joelho dobrando",
@@ -35,7 +36,7 @@ var PACOTES = [
   },
   {
     id: "punho-e-mao", nome: "Punho e mão", area: "orto", preco: 57.00, link: "", drive: "",
-    capa: "punho-anatomia-da-mao",
+    capa: "punho-anatomia-da-mao", exemplo: "punho-e-mao",
     amostras: ["punho-mao-fechando", "punho-dedo-em-gatilho", "punho-placa"],
     takes: [
       "Anatomia da mão", "Ossos do punho", "Ligamentos da mão", "Tendões e dedos", "Nervos e artérias",

@@ -245,6 +245,22 @@ header .btn { margin-left: auto; padding: 12px 20px; font-size: .94rem; }
 @media (max-width: 900px) { .inside { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 460px) { .inside { grid-template-columns: 1fr; } }
 
+/* Vídeo exemplo: o take dentro de um vídeo de profissional */
+.demo { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: clamp(28px, 5vw, 64px); align-items: center; }
+.demo-copy .lead { margin-top: 14px; }
+.demo-copy ol { margin: 22px 0 0; padding: 0; list-style: none; display: grid; gap: 12px; counter-reset: d; }
+.demo-copy li { counter-increment: d; display: grid; grid-template-columns: 30px 1fr; gap: 12px; align-items: start; color: var(--muted); }
+.demo-copy li::before { content: counter(d); width: 30px; height: 30px; border-radius: 50%; background: var(--panel-2); border: 1px solid var(--line-2); color: var(--gold); display: grid; place-items: center; font-weight: 700; font-size: .9rem; }
+.demo-copy li strong { color: var(--fg); font-weight: 600; }
+.demo-vids { display: flex; gap: 16px; }
+.phone { margin: 0; width: clamp(180px, 22vw, 250px); }
+.phone .tela { position: relative; aspect-ratio: 9 / 16; border-radius: 26px; overflow: hidden; border: 6px solid #071d22; outline: 1px solid var(--line-2); background: #071d22; box-shadow: 0 24px 60px -24px rgba(0,0,0,.7); }
+.phone video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.phone figcaption { margin-top: 10px; text-align: center; font-size: .86rem; color: var(--muted); }
+.demo-nota { margin-top: 18px; font-size: .8rem; color: var(--muted); opacity: .8; }
+@media (max-width: 900px) { .demo { grid-template-columns: 1fr; } .demo-vids { justify-content: center; } }
+@media (max-width: 460px) { .demo-vids { gap: 10px; } .phone { width: 46vw; } .phone .tela { border-width: 4px; border-radius: 18px; } }
+
 /* Passos */
 .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
 .step { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px; display: grid; grid-template-columns: 40px 1fr auto; gap: 16px; align-items: center; }
@@ -382,7 +398,7 @@ footer .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-cont
 <main>
 <section class="band"><div class="wrap legal">
   <h1>Licença de uso dos takes</h1>
-  <p class="upd">Atualizado em 22 de dezembro de 2026.</p>
+  <p class="upd">Atualizado em 28 de dezembro de 2026.</p>
 
   <p>Ao comprar um pacote, você recebe uma licença pessoal, não exclusiva e intransferível para usar os takes, concedida por <mark class="todo">nome ou razão social</mark>, <mark class="todo">CPF ou CNPJ</mark>, com sede em <mark class="todo">cidade</mark>. Os arquivos continuam sendo da Mirano Setup.</p>
   <h2>Você pode</h2>

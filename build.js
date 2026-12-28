@@ -44,6 +44,30 @@ const jsonld = (obj) => '<script type="application/ld+json">' + JSON.stringify(o
 const PLAY = '<svg aria-hidden="true"><use href="#i-play"/></svg>';
 const urlPacote = (p) => `${SITE_URL}/pacotes/${p.id}.html`;
 // Take em loop, sem som. base = "" na página inicial, "../" dentro de /pacotes
+// Vídeo exemplo: um profissional narrando com os takes do pacote entrando por cima (assets/exemplos).
+const telefone = (p, base) => `<figure class="phone">
+        <div class="tela"><video src="${base}assets/exemplos/${p.exemplo}.mp4" poster="${base}assets/exemplos/${p.exemplo}.jpg" controls playsinline preload="none" aria-label="Vídeo exemplo com takes do pacote ${esc(p.nome)}"></video></div>
+        <figcaption>Pacote ${esc(p.nome)}</figcaption>
+      </figure>`;
+const demo = (lista, base, titulo, colado) => !lista.length ? "" : `<section class="band" id="exemplo" aria-labelledby="demo-t"${colado ? ' style="padding-top:0"' : ""}>
+  <div class="wrap demo">
+    <div class="demo-copy">
+      <span class="label">Exemplo de uso</span>
+      <h2 id="demo-t">${titulo}</h2>
+      <p class="lead">O profissional explica com a própria voz e o take 3D entra na hora em que ele fala do assunto. Dá para fazer no celular, em poucos minutos.</p>
+      <ol>
+        <li><span><strong>Grave a sua fala</strong> com o celular, como você explicaria no consultório.</span></li>
+        <li><span><strong>Coloque o take</strong> no trecho em que você fala da estrutura ou do procedimento. Ele pode ocupar a tela toda ou ficar atrás de você.</span></li>
+        <li><span><strong>Legende e poste</strong> no Reels, no TikTok ou no Shorts.</span></li>
+      </ol>
+      <p class="demo-nota">Exemplo ilustrativo: o profissional é uma animação e a voz é sintética. Os takes são os mesmos que vêm no pacote.</p>
+    </div>
+    <div class="demo-vids">
+      ${lista.map((p) => telefone(p, base)).join("\n      ")}
+    </div>
+  </div>
+</section>`;
+
 const vid = (nome, base, cls) => `<video class="${cls || "vid"}" src="${base}assets/takes/${nome}.mp4" poster="${base}assets/takes/${nome}.jpg" autoplay muted loop playsinline preload="metadata" aria-hidden="true"></video>`;
 const nTakes = (p) => p.takes.length;
 
@@ -74,6 +98,7 @@ const descPacote = (p) => `${nTakes(p)} animações 3D de ${minusc(p.nome)} para
 const ids = new Set();
 for (const p of PACOTES) {
   if (!Array.isArray(p.takes) || !p.takes.length) throw new Error(`o pacote "${p.id}" precisa da lista de takes`);
+  if (p.exemplo && !fs.existsSync(path.join(ROOT, "assets/exemplos", p.exemplo + ".mp4"))) throw new Error(`vídeo exemplo não encontrado: assets/exemplos/${p.exemplo}.mp4`);
   for (const v of [p.capa].concat(p.amostras || [])) if (!fs.existsSync(path.join(ROOT, "assets/takes", v + ".mp4"))) throw new Error(`take de amostra não encontrado: assets/takes/${v}.mp4`);
   if (!/^[a-z0-9-]+$/.test(p.id)) throw new Error(`id inválido em pacotes.js: "${p.id}". Use só letras minúsculas, números e hífen.`);
   if (ids.has(p.id)) throw new Error(`id repetido em pacotes.js: "${p.id}"`);
@@ -192,6 +217,7 @@ let index = src
   .replace(/\{\{TOTAL_TAKES\}\}/g, String(PACOTES.reduce((s, p) => s + nTakes(p), 0)))
   .replace("{{EM_BREVE}}", (ctx.EM_BREVE || []).map((t) => `<span>${esc(t)}</span>`).join(""))
   .replace("{{EM_BREVE_OPCOES}}", (ctx.EM_BREVE || []).map((t) => `<option>${esc(t)}</option>`).join(""))
+  .replace("{{EXEMPLOS}}", () => demo(PACOTES.filter((p) => p.exemplo), "", "Veja como fica no vídeo do profissional"))
   .replace("{{RODAPE}}", () => rodape(""))
   .replace("{{SCRIPTS}}", () => scripts(""))
   // Takes marcados com data-take="nome" viram vídeo em loop
@@ -338,6 +364,8 @@ ${cabecalho("../")}
     </div>
   </div>
 </section>
+
+${p.exemplo ? demo([p], "../", "Veja os takes de " + esc(minusc(p.nome)) + " num vídeo pronto", true) : ""}
 
 <section class="band" aria-labelledby="ex-t" style="padding-top:0">
   <div class="wrap">

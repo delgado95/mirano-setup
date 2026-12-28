@@ -1,0 +1,15 @@
+{
+ "joelho": [
+  ["p", "", "Sabe o que acontece quando o ligamento cruzado do joelho rompe?"],
+  ["t", "joelho-lca", "O ligamento cruzado anterior segura o joelho quando você gira ou muda de direção."],
+  ["t", "joelho-meniscos", "Do lado dele ficam os meniscos, que amortecem o impacto a cada passo."],
+  ["t", "joelho-artroscopia", "Na artroscopia, a reconstrução é feita por cortes pequenos, e a recuperação é mais rápida."],
+  ["p", "", "Ficou com dúvida sobre o seu joelho? Me manda no direct."]
+ ],
+ "punho-e-mao": [
+  ["p", "", "Seu dedo trava ou estala quando você fecha a mão?"],
+  ["t", "punho-mao-fechando", "Para dobrar os dedos, os tendões deslizam por dentro de pequenos túneis, as polias."],
+  ["t", "punho-dedo-em-gatilho", "Quando o tendão inflama e engrossa, ele prende na polia. Isso é o dedo em gatilho."],
+  ["p", "", "Na maioria dos casos, o tratamento é simples. Agende a sua avaliação."]
+ ]
+}
