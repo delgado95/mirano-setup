@@ -204,7 +204,7 @@ enc = None
 if not PREVIEW:
     enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
                             "-i", wav_out, "-c:v", "libx264", "-preset", "slow", "-crf", "25", "-pix_fmt", "yuv420p",
-                            "-c:a", "aac", "-b:a", "96k", "-af", "loudnorm=I=-16:TP=-1.5", "-movflags", "+faststart", "-shortest", OUT],
+                            "-c:a", "aac", "-b:a", "96k", "-af", "loudnorm=I=-16:TP=-1.5", "-ar", "48000", "-movflags", "+faststart", "-shortest", OUT],
                            stdin=subprocess.PIPE)
 
 quadros = range(NF) if not PREVIEW else [int(x * FPS) for x in [float(v) for v in sys.argv[sys.argv.index("--preview") + 1].split(",")]]
