@@ -1,0 +1,28 @@
+# Configuração do Worker de vendas da Mirano Setup.
+# Passo a passo em docs/sistema-de-vendas.md (Fase 3).
+name = "mirano-vendas"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+# Endereço público do site, sem barra no fim. A página de obrigado fica em SITE_URL/obrigado.html.
+SITE_URL = "https://delgado95.github.io/mirano-setup"
+# Origens que podem chamar o Worker (separadas por vírgula). Inclua o endereço local para testes.
+ORIGENS = "https://delgado95.github.io,http://localhost:8080,http://127.0.0.1:8080"
+# InfiniteTag, sem o "$".
+INFINITEPAY_HANDLE = ""
+# Remetente dos e-mails. Precisa estar verificado no Brevo.
+EMAIL_REMETENTE = ""
+EMAIL_NOME = "Mirano Setup"
+
+# Segredos (não ficam neste arquivo). Crie com: npx wrangler secret put NOME
+#   BREVO_API_KEY     chave da API do Brevo
+#   PLANILHA_URL      URL do app da planilha (termina em /exec)
+#   PLANILHA_SEGREDO  a mesma senha colocada na planilha
+#   DRIVES            JSON com o link de cada pacote: {"joelho":"https://drive...","punho-e-mao":"https://drive..."}
+
+# Onde os pedidos ficam guardados. Crie com: npx wrangler kv namespace create PEDIDOS
+# e cole o id que aparecer.
+[[kv_namespaces]]
+binding = "PEDIDOS"
+id = "COLE_AQUI_O_ID_DO_KV"

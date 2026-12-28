@@ -185,6 +185,8 @@ main.band { padding-block: 40px 80px; }
   </div>
 </main>
 
+<script src="config.js"></script>
+<script src="rastreio.js"></script>
 <script src="pacotes.js"></script>
 <script src="pagamento.js"></script>
 <script>
@@ -204,9 +206,19 @@ main.band { padding-block: 40px 80px; }
   function show(id) { ["s-check", "s-ok", "s-wait", "s-bad"].forEach(function (s) { $(s).hidden = s !== id; }); }
   function receipt(el, url) { url = safeUrl(url); if (url) { el.href = url; el.hidden = false; } }
 
+  // Evento de compra para Pixel e GA4, uma vez por pedido (recarregar a página não conta de novo).
+  function registraCompra(r) {
+    var chave = "mirano_compra_" + params.order_nsu;
+    try { if (localStorage.getItem(chave)) return; localStorage.setItem(chave, "1"); } catch (e) {}
+    Rastreio.evento("compra", {
+      valor: r.pedido.total, pedido: params.order_nsu,
+      itens: r.pedido.itens.map(function (i) { return { id: i.pacote.id, nome: i.pacote.nome, preco: i.preco }; })
+    });
+  }
+
   function aprovado(r) {
     $("packs").innerHTML = r.pedido.itens.map(function (i) {
-      var p = i.pacote, drive = safeUrl(p.drive);
+      var p = i.pacote, drive = safeUrl((r.drives && r.drives[p.id]) || p.drive);
       var acao = drive
         ? '<a class="btn" href="' + esc(drive) + '" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-play"/></svg>Abrir takes</a>'
         : '<span class="soon">Enviamos o link por e-mail em até 24 h.</span>';
@@ -224,7 +236,7 @@ main.band { padding-block: 40px 80px; }
   function confere() {
     show("s-check");
     Pagamento.confere(params).then(function (r) {
-      if (r.status === "pago") aprovado(r);
+      if (r.status === "pago") { aprovado(r); registraCompra(r); }
       else if (r.status === "pendente") { receipt($("receipt-wait"), r.comprovante); show("s-wait"); }
       else show("s-bad");
     }).catch(function () { show("s-wait"); });

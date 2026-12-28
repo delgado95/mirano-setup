@@ -294,6 +294,8 @@ h1 { font-size: clamp(1.8rem, 3.4vw, 2.4rem); font-weight: 800; letter-spacing: 
   </div>
 </main>
 
+<script src="config.js"></script>
+<script src="rastreio.js"></script>
 <script src="pacotes.js"></script>
 <script src="ilustracoes.js"></script>
 <script src="pagamento.js"></script>
@@ -427,6 +429,10 @@ h1 { font-size: clamp(1.8rem, 3.4vw, 2.4rem); font-weight: 800; letter-spacing: 
     btn.innerHTML = '<span class="spin"></span>Abrindo o pagamento';
     $("pay-err").hidden = true;
 
+    Rastreio.evento("checkout", {
+      valor: total(),
+      itens: [{ id: pack.id, nome: pack.nome, preco: pack.preco }].concat(state.bump && extra ? [{ id: extra.id, nome: extra.nome, preco: precoAdicional(extra) }] : [])
+    });
     Pagamento.criaLink({
       principal: pack,
       adicional: state.bump ? extra : null,

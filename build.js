@@ -5,8 +5,9 @@
  * Uso:   node build.js
  *        SITE_URL=https://seudominio.com.br node build.js
  *
- * Lê:    src/index.html (modelo), pacotes.js (catálogo), ilustracoes.js (desenhos)
- * Gera:  index.html, pacotes/<id>.html, sitemap.xml, robots.txt, site.webmanifest
+ * Lê:    src/index.html (modelo), config.js (empresa e integrações), pacotes.js (catálogo), ilustracoes.js (desenhos)
+ * Gera:  index.html, pacotes/<id>.html, gratis.html, termos.html, privacidade.html, licenca.html,
+ *        sitemap.xml, robots.txt, site.webmanifest
  *
  * Edite sempre src/index.html e pacotes.js, nunca o index.html gerado.
  * Rode este script de novo depois de qualquer mudança.
@@ -27,8 +28,11 @@ const write = (f, s) => { fs.mkdirSync(path.dirname(path.join(ROOT, f)), { recur
 // Carrega os dados do catálogo e das ilustrações
 const ctx = { document: { querySelectorAll: () => [] } };
 vm.createContext(ctx);
-for (const f of ["pacotes.js", "ilustracoes.js"]) vm.runInContext(read(f), ctx, { filename: f });
+for (const f of ["config.js", "pacotes.js", "ilustracoes.js"]) vm.runInContext(read(f), ctx, { filename: f });
 const { AREAS, PACOTES, ilustra } = ctx;
+// "const" no topo de um script não vira propriedade do contexto; "var" vira. config.js usa var.
+const CONFIG = ctx.CONFIG || { empresa: {}, integracoes: {} };
+const EMP = CONFIG.empresa || {};
 
 // Utilitários
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -42,6 +46,28 @@ const urlPacote = (p) => `${SITE_URL}/pacotes/${p.id}.html`;
 // Take em loop, sem som. base = "" na página inicial, "../" dentro de /pacotes
 const vid = (nome, base, cls) => `<video class="${cls || "vid"}" src="${base}assets/takes/${nome}.mp4" poster="${base}assets/takes/${nome}.jpg" autoplay muted loop playsinline preload="metadata" aria-hidden="true"></video>`;
 const nTakes = (p) => p.takes.length;
+
+// Dado da empresa, ou um marcador visível enquanto não for preenchido em config.js
+const emp = (campo, rotulo) => EMP[campo] ? esc(EMP[campo]) : `<mark class="todo">${esc(rotulo)}</mark>`;
+const waNum = String(EMP.whatsapp || "").replace(/\D/g, "");
+const waLink = (msg) => waNum ? `https://wa.me/55${waNum}?text=${encodeURIComponent(msg)}` : "";
+const contatoHtml = () => [EMP.email ? `<a href="mailto:${esc(EMP.email)}">${esc(EMP.email)}</a>` : "", waNum ? `<a href="${waLink("Olá! Vim pelo site da Mirano Setup.")}" target="_blank" rel="noopener">WhatsApp</a>` : ""].filter(Boolean).join(" · ") || emp("email", "e-mail de suporte");
+
+const rodape = (base) => `<footer class="band">
+  <div class="wrap">
+    <a class="brand" href="${base}index.html" aria-label="${MARCA}, página inicial"><svg aria-hidden="true"><use href="#logo"/></svg><span class="wordmark"><b>MIRANO</b><span>SETUP</span></span></a>
+    <nav class="foot-links" aria-label="Institucional">
+      <a href="${base}gratis.html">Takes grátis</a>
+      <a href="${base}termos.html">Termos de uso</a>
+      <a href="${base}privacidade.html">Privacidade</a>
+      <a href="${base}licenca.html">Licença de uso</a>
+    </nav>
+    <p class="foot-id">© ${new Date().getFullYear()} ${MARCA} · ${emp("nome", "nome ou razão social")} · ${emp("documento", "CPF ou CNPJ")} · ${emp("cidade", "cidade")} · ${contatoHtml()}</p>
+  </div>
+</footer>${waNum ? `
+<a class="wa-float" href="${waLink("Olá! Tenho uma dúvida sobre os pacotes da Mirano Setup.")}" target="_blank" rel="noopener" aria-label="Falar no WhatsApp"><svg aria-hidden="true"><use href="#i-wa"/></svg></a>` : ""}`;
+
+const scripts = (base, extra) => [`<script src="${base}config.js"></script>`, `<script src="${base}rastreio.js"></script>`, `<script src="${base}captura.js" defer></script>`].concat(extra || []).join("\n");
 const descPacote = (p) => `${nTakes(p)} animações 3D de ${minusc(p.nome)} para ${AREAS[p.area].publico}. Takes de 8 segundos em 9:16, sem texto e sem áudio, para você explicar com a sua voz. Pagamento único de ${brl(p.preco)}.`;
 
 // Confere o catálogo antes de gerar
@@ -165,6 +191,9 @@ let index = src
   .replace("{{PRECO_MIN}}", brl(Math.min(...PACOTES.map((p) => p.preco))))
   .replace(/\{\{TOTAL_TAKES\}\}/g, String(PACOTES.reduce((s, p) => s + nTakes(p), 0)))
   .replace("{{EM_BREVE}}", (ctx.EM_BREVE || []).map((t) => `<span>${esc(t)}</span>`).join(""))
+  .replace("{{EM_BREVE_OPCOES}}", (ctx.EM_BREVE || []).map((t) => `<option>${esc(t)}</option>`).join(""))
+  .replace("{{RODAPE}}", () => rodape(""))
+  .replace("{{SCRIPTS}}", () => scripts(""))
   // Takes marcados com data-take="nome" viram vídeo em loop
   .replace(/(<[^>]*?)\sdata-take="([^"]+)"([^>]*>)/g, (m, a, nome, b) => a + b + vid(nome, "", "vid-bg") + '<i class="shade" aria-hidden="true"></i>')
   .replace("{{FILTROS_OCULTO}}", areasUsadas.length > 1 ? "" : " hidden")
@@ -224,12 +253,7 @@ const cabecalho = (base) => `<header class="band">
   </div>
 </header>`;
 
-const rodape = (base) => `<footer class="band">
-  <div class="wrap">
-    <a class="brand" href="${base}index.html"><svg aria-hidden="true"><use href="#logo"/></svg><span class="wordmark"><b>MIRANO</b><span>SETUP</span></span></a>
-    <span>© ${new Date().getFullYear()} ${MARCA}</span>
-  </div>
-</footer>`;
+
 
 for (const p of PACOTES) {
   const a = AREAS[p.area];
@@ -354,6 +378,7 @@ ${relacionados.map((x) => card(x, "../")).join("\n")}
 </main>
 
 ${rodape("../")}
+${scripts("../")}
 </body>
 </html>
 `;
@@ -366,11 +391,200 @@ for (const f of fs.readdirSync(dirPac)) {
   if (f.endsWith(".html") && !ids.has(f.slice(0, -5))) { fs.unlinkSync(path.join(dirPac, f)); console.log("  removido pacotes/" + f); }
 }
 
+// ---------- Páginas simples: isca, termos, privacidade, licença ----------
+function pagina({ arquivo, titulo, descricao, corpo, indexar = true, extraScripts = [] }) {
+  const url = `${SITE_URL}/${arquivo}`;
+  write(arquivo, `<!doctype html>
+<!-- Arquivo gerado por build.js. Não edite aqui: mude build.js ou config.js e rode node build.js. -->
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>${esc(titulo)} | ${MARCA}</title>
+<meta name="description" content="${esc(descricao)}">
+${indexar ? seoTags({ title: `${titulo} | ${MARCA}`, description: descricao, url }) : '<meta name="robots" content="noindex, follow">'}
+<meta name="theme-color" content="#0F3942">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800&display=swap">
+${estilo}
+${estiloPacote}
+</head>
+<body>
+${sprite}
+${cabecalho("")}
+<main>
+${corpo}
+</main>
+${rodape("")}
+${scripts("", extraScripts)}
+</body>
+</html>
+`);
+}
+
+const atualizado = new Date().toLocaleDateString("pt-BR", { day: "numeric", month: "long", year: "numeric" });
+const vendedor = `${emp("nome", "nome ou razão social")}, ${emp("documento", "CPF ou CNPJ")}, com sede em ${emp("cidade", "cidade")}`;
+const canal = contatoHtml();
+const listaPacotes = PACOTES.map((p) => `Pacote ${esc(p.nome)}`).join(" e ");
+
+// Isca: 3 takes grátis em troca de contato. Os takes liberados são as amostras do tema escolhido.
+const iscaTakes = Object.fromEntries(PACOTES.map((p) => [p.id, (p.amostras || []).slice(0, 3)]));
+pagina({
+  arquivo: "gratis.html",
+  titulo: "3 takes 3D grátis para testar no seu perfil",
+  descricao: `Baixe 3 animações 3D de ${PACOTES.map((p) => minusc(p.nome)).join(" ou ")} sem texto e sem áudio para gravar com a sua voz e postar. Grátis para ${AREAS[PACOTES[0].area].publico}.`,
+  corpo: `<section class="band pk-hero">
+  <div class="wrap">
+    <div class="pk-copy">
+      <span class="label">Grátis</span>
+      <h1>3 takes 3D para você testar <span class="gold">no seu perfil.</span></h1>
+      <p class="lead">Escolha o tema, deixe seu contato e baixe na hora. Grave a sua explicação por cima e poste. Se gostar, o pacote completo está aqui no site.</p>
+      <form class="cap-form" id="isca" data-lead="isca" novalidate>
+        <div class="cf-row cf-hide">
+          <div class="cf-field"><label for="isca-nome">Nome completo</label><input id="isca-nome" name="nome" autocomplete="name" placeholder="Seu nome"></div>
+          <div class="cf-field"><label for="isca-email">E-mail</label><input id="isca-email" name="email" type="email" autocomplete="email" placeholder="voce@email.com"></div>
+        </div>
+        <div class="cf-row cf-hide">
+          <div class="cf-field"><label for="isca-wa">WhatsApp</label><input id="isca-wa" name="whatsapp" inputmode="tel" autocomplete="tel" placeholder="(00) 00000-0000" required></div>
+          <div class="cf-field"><label for="isca-prof">Você é</label><select id="isca-prof" name="profissao"><option value="">Escolha</option><option>Ortopedista</option><option>Fisioterapeuta</option><option>Cirurgião de mão</option><option>Educador físico</option><option>Social media ou agência</option><option>Outro</option></select></div>
+        </div>
+        <div class="cf-field cf-hide"><label for="isca-tema">Tema dos takes</label><select id="isca-tema" name="tema"><option value="">Escolha</option>${PACOTES.map((p) => `<option value="${p.id}">${esc(p.nome)}</option>`).join("")}</select></div>
+        <button class="btn btn-gold cf-hide" type="submit">Quero meus 3 takes ${PLAY}</button>
+        <p class="cf-note cf-hide">Usamos seu contato para enviar os takes e novidades da ${MARCA}. Veja a <a href="privacidade.html">política de privacidade</a>.</p>
+        <p class="cf-ok" data-ok hidden>Pronto! Seus takes estão logo abaixo.</p>
+        <p class="cf-fail" hidden>Não deu para enviar agora. Tente de novo em instantes.</p>
+      </form>
+    </div>
+    <div class="pk-cover art">${vid(PACOTES[0].capa, "", "vid-bg")}<i class="shade" aria-hidden="true"></i><span class="count">Amostra grátis</span></div>
+  </div>
+</section>
+
+<section class="band" id="downloads" aria-labelledby="dl-t" hidden>
+  <div class="wrap">
+    <div class="sec-head"><h2 id="dl-t">Seus takes</h2><p class="lead">Toque em baixar em cada um. No celular, abra e salve o vídeo.</p></div>
+    <div class="am-list" id="dl-list"></div>
+    <p style="margin-top:28px"><a class="btn btn-gold" id="dl-pack" href="index.html#pacotes">Ver o pacote completo</a></p>
+  </div>
+</section>`,
+  extraScripts: [`<script>
+(function () {
+  var TAKES = ${JSON.stringify(iscaTakes)};
+  var form = document.getElementById("isca");
+  form.addEventListener("mirano:lead", function (e) {
+    var tema = e.detail.tema, lista = TAKES[tema] || [];
+    document.getElementById("dl-list").innerHTML = lista.map(function (n) {
+      return '<div class="am"><video class="vid-bg" src="assets/takes/' + n + '.mp4" poster="assets/takes/' + n + '.jpg" autoplay muted loop playsinline></video>'
+        + '<a class="btn btn-gold" style="position:absolute;left:10px;right:10px;bottom:10px;padding:10px" href="assets/takes/' + n + '.mp4" download>Baixar</a></div>';
+    }).join("");
+    document.getElementById("dl-pack").href = "pacotes/" + tema + ".html";
+    var sec = document.getElementById("downloads");
+    sec.hidden = false;
+    sec.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+})();
+</script>`]
+});
+
+const legal = (h1, corpo) => `<section class="band"><div class="wrap legal">
+  <h1>${h1}</h1>
+  <p class="upd">Atualizado em ${atualizado}.</p>
+${corpo}
+</div></section>`;
+
+pagina({
+  arquivo: "termos.html",
+  titulo: "Termos de uso",
+  descricao: `Termos de uso e de compra dos pacotes de takes 3D da ${MARCA}.`,
+  corpo: legal("Termos de uso", `
+  <p>Estes termos valem para quem navega neste site e para quem compra os pacotes de takes 3D da ${MARCA}, vendidos por ${vendedor}.</p>
+  <h2>1. O que é vendido</h2>
+  <p>Pacotes digitais de animações 3D curtas (takes), sem texto e sem áudio, para uso em conteúdo educativo de profissionais de saúde. Hoje: ${listaPacotes}. A lista de takes de cada pacote está na página dele.</p>
+  <h2>2. Compra e pagamento</h2>
+  <p>O pagamento é único, por Pix ou cartão de crédito, processado pela InfinitePay. Não guardamos dados de cartão. O preço é o que aparece na tela de pagamento no momento da compra.</p>
+  <h2>3. Entrega</h2>
+  <p>Depois da confirmação do pagamento, o comprador recebe o link da pasta com os arquivos em MP4. No Pix a confirmação costuma ser imediata; no cartão, leva alguns minutos. Se o link não chegar em 24 horas, fale com a gente: ${canal}.</p>
+  <h2>4. Uso dos takes</h2>
+  <p>A compra dá uma licença de uso, não a propriedade dos arquivos. O que pode e o que não pode está na <a href="licenca.html">licença de uso</a>.</p>
+  <h2>5. Garantia e arrependimento</h2>
+  <p>Você pode desistir da compra em até 7 dias a partir do pagamento, sem precisar explicar o motivo (art. 49 do Código de Defesa do Consumidor). Peça pelo ${canal}, informando o e-mail usado na compra. O valor é devolvido pelo mesmo meio de pagamento.</p>
+  <h2>6. Responsabilidade pelo conteúdo publicado</h2>
+  <p>Os takes são ilustrações educativas e não substituem consulta. O que o profissional fala, escreve ou promete ao publicar é responsabilidade dele, inclusive diante do seu conselho profissional (CFM, COFFITO, CREF e outros).</p>
+  <h2>7. Mudanças nestes termos</h2>
+  <p>Podemos atualizar estes termos. A versão que vale para cada compra é a publicada no dia do pagamento.</p>
+  <h2>8. Contato e foro</h2>
+  <p>Dúvidas: ${canal}. Fica eleito o foro da comarca do consumidor.</p>`)
+});
+
+pagina({
+  arquivo: "privacidade.html",
+  titulo: "Política de privacidade",
+  descricao: `Como a ${MARCA} coleta, usa e protege os seus dados, de acordo com a LGPD.`,
+  corpo: legal("Política de privacidade", `
+  <p>Esta política explica como ${vendedor}, responsável pela ${MARCA}, trata os seus dados pessoais, de acordo com a Lei Geral de Proteção de Dados (Lei 13.709/2018).</p>
+  <h2>1. Dados que coletamos</h2>
+  <ul>
+    <li><b>Na compra:</b> nome, e-mail, CPF e WhatsApp.</li>
+    <li><b>Nos formulários de takes grátis e lista de espera:</b> nome, e-mail, WhatsApp, profissão e tema de interesse.</li>
+    <li><b>Na navegação:</b> páginas visitadas, origem da visita (parâmetros UTM) e dados de cookies do Google Analytics e do Pixel da Meta.</li>
+  </ul>
+  <h2>2. Para que usamos</h2>
+  <ul>
+    <li>Entregar o pacote comprado e dar suporte (execução de contrato).</li>
+    <li>Emitir documentos fiscais e cumprir obrigações legais (obrigação legal).</li>
+    <li>Enviar os takes grátis, avisar sobre novos pacotes e ofertas (consentimento, que você pode retirar a qualquer momento).</li>
+    <li>Medir quais campanhas trazem visitas e vendas (legítimo interesse).</li>
+  </ul>
+  <h2>3. Com quem compartilhamos</h2>
+  <p>Só com os serviços necessários para funcionar: InfinitePay (pagamento), Google (planilha de pedidos e Analytics), Meta (Pixel de anúncios), Brevo (envio de e-mail) e Cloudflare (servidor). Não vendemos seus dados.</p>
+  <h2>4. Por quanto tempo guardamos</h2>
+  <p>Dados de compra: pelo prazo exigido pela legislação fiscal (5 anos). Dados de contato para novidades: até você pedir a exclusão.</p>
+  <h2>5. Seus direitos</h2>
+  <p>Você pode pedir acesso, correção, portabilidade ou exclusão dos seus dados, e retirar o consentimento, pelo ${canal}. Respondemos em até 15 dias.</p>
+  <h2>6. Cookies</h2>
+  <p>Usamos cookies de medição (Google Analytics) e de anúncios (Meta). Você pode bloqueá-los nas configurações do seu navegador.</p>`)
+});
+
+pagina({
+  arquivo: "licenca.html",
+  titulo: "Licença de uso dos takes",
+  descricao: `O que você pode e não pode fazer com os takes 3D comprados na ${MARCA}.`,
+  corpo: legal("Licença de uso dos takes", `
+  <p>Ao comprar um pacote, você recebe uma licença pessoal, não exclusiva e intransferível para usar os takes, concedida por ${vendedor}. Os arquivos continuam sendo da ${MARCA}.</p>
+  <h2>Você pode</h2>
+  <ul>
+    <li>Usar os takes em vídeos para os seus perfis e canais profissionais (Instagram, TikTok, YouTube, site, WhatsApp).</li>
+    <li>Editar, cortar, juntar, colocar sua voz, legenda e marca.</li>
+    <li>Usar em anúncios pagos do seu próprio perfil ou da sua clínica.</li>
+    <li>Mostrar no consultório, em aulas e palestras suas.</li>
+  </ul>
+  <h2>Você não pode</h2>
+  <ul>
+    <li>Revender, repassar, compartilhar a pasta ou os arquivos originais com outras pessoas.</li>
+    <li>Publicar os takes em bancos de imagens, sites de download ou marketplaces.</li>
+    <li>Usar os takes para outros profissionais ou clientes que não compraram a licença.</li>
+    <li>Dizer que você criou as animações.</li>
+  </ul>
+  <h2>Agências e social medias</h2>
+  <p>Cada profissional atendido precisa da própria licença. Para atender vários clientes, fale com a gente sobre a licença para agências: ${canal}.</p>
+  <h2>Se a licença for descumprida</h2>
+  <p>A licença é cancelada e a ${MARCA} pode pedir a remoção do conteúdo e reparação, conforme a Lei de Direitos Autorais (Lei 9.610/1998).</p>`)
+});
+
+// ---------- Catálogo do Cloudflare Worker ----------
+// O Worker calcula o preço do lado do servidor, a partir desta cópia do catálogo.
+write("integracoes/cloudflare-worker/catalogo.js", `// Gerado por build.js a partir de pacotes.js. Não edite aqui.
+export const PACOTES = ${JSON.stringify(PACOTES.map((p) => ({ id: p.id, nome: p.nome, area: p.area, preco: p.preco, oferta: p.oferta || p.preco, takes: nTakes(p) })), null, 2)};
+`);
+
 // ---------- sitemap, robots e manifesto ----------
 write("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>${SITE_URL}/</loc><lastmod>${hoje}</lastmod><priority>1.0</priority></url>
 ${PACOTES.map((p) => `  <url><loc>${urlPacote(p)}</loc><lastmod>${hoje}</lastmod><priority>0.8</priority></url>`).join("\n")}
+${["gratis.html", "termos.html", "privacidade.html", "licenca.html"].map((f) => `  <url><loc>${SITE_URL}/${f}</loc><lastmod>${hoje}</lastmod><priority>${f === "gratis.html" ? "0.7" : "0.3"}</priority></url>`).join("\n")}
 </urlset>
 `);
 

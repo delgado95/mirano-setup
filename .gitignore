@@ -1,3 +1,8 @@
 assets/.icone-bruto.png
 .DS_Store
 Thumbs.db
+
+# Cloudflare Worker
+integracoes/cloudflare-worker/.wrangler/
+integracoes/cloudflare-worker/.dev.vars
+node_modules/
