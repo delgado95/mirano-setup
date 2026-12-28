@@ -262,6 +262,8 @@ header .btn { margin-left: auto; padding: 12px 20px; font-size: .94rem; }
 .phone .tela { position: relative; aspect-ratio: 9 / 16; border-radius: 26px; overflow: hidden; border: 6px solid #071d22; outline: 1px solid var(--line-2); background: #071d22; box-shadow: 0 24px 60px -24px rgba(0,0,0,.7); }
 .phone video { width: 100%; height: 100%; object-fit: cover; display: block; }
 .phone figcaption { margin-top: 10px; text-align: center; font-size: .86rem; color: var(--muted); }
+.demo-como { margin-top: 40px; padding: clamp(22px, 4vw, 40px); background: var(--panel); border: 1px solid var(--line); border-radius: 20px; }
+.demo-copy h3 { font-size: 1.5rem; margin-top: 8px; }
 .demo-nota { margin-top: 18px; font-size: .8rem; color: var(--muted); opacity: .8; }
 @media (max-width: 900px) { .demo { grid-template-columns: 1fr; } .demo-vids { justify-content: center; } }
 @media (max-width: 460px) { .demo-vids { gap: 10px; } .phone { width: 46vw; } .phone .tela { border-width: 4px; border-radius: 18px; } }
@@ -445,32 +447,6 @@ footer .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-cont
   </div>
 </div>
 
-<section class="band" id="exemplo" aria-labelledby="demo-t">
-  <div class="wrap demo">
-    <div class="demo-copy">
-      <span class="label">Exemplo de uso</span>
-      <h2 id="demo-t">Veja como fica no vídeo do profissional</h2>
-      <p class="lead">O profissional explica com a própria voz e o take 3D entra na hora em que ele fala do assunto. Dá para fazer no celular, em poucos minutos.</p>
-      <ol>
-        <li><span><strong>Grave a sua fala</strong> com o celular, como você explicaria no consultório.</span></li>
-        <li><span><strong>Coloque o take</strong> no trecho em que você fala da estrutura ou do procedimento. Ele pode ocupar a tela toda ou ficar atrás de você.</span></li>
-        <li><span><strong>Legende e poste</strong> no Reels, no TikTok ou no Shorts.</span></li>
-      </ol>
-      <p class="demo-nota">Exemplo ilustrativo: o profissional é uma animação e a voz é sintética. Os takes são os mesmos que vêm no pacote.</p>
-    </div>
-    <div class="demo-vids">
-      <figure class="phone">
-        <div class="tela"><video src="assets/exemplos/joelho.mp4" poster="assets/exemplos/joelho.jpg" controls playsinline preload="none" aria-label="Vídeo exemplo com takes do pacote Joelho"></video></div>
-        <figcaption>Pacote Joelho</figcaption>
-      </figure>
-      <figure class="phone">
-        <div class="tela"><video src="assets/exemplos/punho-e-mao.mp4" poster="assets/exemplos/punho-e-mao.jpg" controls playsinline preload="none" aria-label="Vídeo exemplo com takes do pacote Punho e mão"></video></div>
-        <figcaption>Pacote Punho e mão</figcaption>
-      </figure>
-    </div>
-  </div>
-</section>
-
 <section class="band" id="pacotes" aria-labelledby="pk-t">
   <div class="wrap">
     <div class="sec-head">
@@ -559,6 +535,25 @@ footer .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-cont
       <div class="step"><span class="ico"><svg aria-hidden="true"><use href="#i-card"/></svg></span><div><h3>Grave a sua explicação</h3><p>Fale com o paciente como no consultório, direto no celular.</p></div><span class="num">2</span></div>
       <div class="step"><span class="ico"><svg aria-hidden="true"><use href="#i-down"/></svg></span><div><h3>Coloque o take e poste</h3><p>Junte a sua voz ao take no CapCut ou no editor que você usa.</p></div><span class="num">3</span></div>
     </div>
+    <div class="demo demo-como" id="exemplo">
+      <div class="demo-copy">
+        <span class="label">Exemplo de uso</span>
+        <h3>Veja como fica no vídeo do profissional</h3>
+        <p class="lead">O profissional explica com a própria voz e o take 3D entra na hora em que ele fala do assunto. O take pode ocupar a tela toda ou ficar atrás de você, e o vídeo sai pronto para o Reels, o TikTok ou o Shorts.</p>
+        <p class="demo-nota">Exemplo ilustrativo: o profissional é uma animação e a voz é sintética. Os takes são os mesmos que vêm no pacote.</p>
+      </div>
+      <div class="demo-vids">
+        <figure class="phone">
+        <div class="tela"><video src="assets/exemplos/joelho.mp4" poster="assets/exemplos/joelho.jpg" controls playsinline preload="none" aria-label="Vídeo exemplo com takes do pacote Joelho"></video></div>
+        <figcaption>Pacote Joelho</figcaption>
+      </figure>
+        <figure class="phone">
+        <div class="tela"><video src="assets/exemplos/punho-e-mao.mp4" poster="assets/exemplos/punho-e-mao.jpg" controls playsinline preload="none" aria-label="Vídeo exemplo com takes do pacote Punho e mão"></video></div>
+        <figcaption>Pacote Punho e mão</figcaption>
+      </figure>
+      </div>
+    </div>
+
   </div>
 </section>
 

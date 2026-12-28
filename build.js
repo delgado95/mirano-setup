@@ -68,6 +68,20 @@ const demo = (lista, base, titulo, colado) => !lista.length ? "" : `<section cla
   </div>
 </section>`;
 
+// Dentro de "Como funciona" na página inicial: o exemplo pronto, logo depois dos 3 passos.
+const demoComo = (lista) => !lista.length ? "" : `    <div class="demo demo-como" id="exemplo">
+      <div class="demo-copy">
+        <span class="label">Exemplo de uso</span>
+        <h3>Veja como fica no vídeo do profissional</h3>
+        <p class="lead">O profissional explica com a própria voz e o take 3D entra na hora em que ele fala do assunto. O take pode ocupar a tela toda ou ficar atrás de você, e o vídeo sai pronto para o Reels, o TikTok ou o Shorts.</p>
+        <p class="demo-nota">Exemplo ilustrativo: o profissional é uma animação e a voz é sintética. Os takes são os mesmos que vêm no pacote.</p>
+      </div>
+      <div class="demo-vids">
+        ${lista.map((p) => telefone(p, "")).join("\n        ")}
+      </div>
+    </div>
+`;
+
 const vid = (nome, base, cls) => `<video class="${cls || "vid"}" src="${base}assets/takes/${nome}.mp4" poster="${base}assets/takes/${nome}.jpg" autoplay muted loop playsinline preload="metadata" aria-hidden="true"></video>`;
 const nTakes = (p) => p.takes.length;
 
@@ -217,7 +231,7 @@ let index = src
   .replace(/\{\{TOTAL_TAKES\}\}/g, String(PACOTES.reduce((s, p) => s + nTakes(p), 0)))
   .replace("{{EM_BREVE}}", (ctx.EM_BREVE || []).map((t) => `<span>${esc(t)}</span>`).join(""))
   .replace("{{EM_BREVE_OPCOES}}", (ctx.EM_BREVE || []).map((t) => `<option>${esc(t)}</option>`).join(""))
-  .replace("{{EXEMPLOS}}", () => demo(PACOTES.filter((p) => p.exemplo), "", "Veja como fica no vídeo do profissional"))
+  .replace("{{EXEMPLOS}}", () => demoComo(PACOTES.filter((p) => p.exemplo)))
   .replace("{{RODAPE}}", () => rodape(""))
   .replace("{{SCRIPTS}}", () => scripts(""))
   // Takes marcados com data-take="nome" viram vídeo em loop
